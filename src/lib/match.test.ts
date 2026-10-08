@@ -24,6 +24,7 @@ describe("parseMatchDoc", () => {
                 overallScoreA: 2,
                 overallScoreB: 1,
                 awayLogo: "guest.png",
+                dashboardVisibleCourts: { court1: false, court3: true },
             })
         ).toEqual({
             teamAName: "A",
@@ -33,6 +34,7 @@ describe("parseMatchDoc", () => {
             overallScoreA: 2,
             overallScoreB: 1,
             awayLogo: "guest.png",
+            dashboardVisibleCourts: { court1: false, court3: true },
         });
     });
 });

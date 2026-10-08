@@ -1,5 +1,15 @@
 import type { CourtData, CourtScore, MatchInfo, OverrideNames, PastSet } from "@/types";
 
+/** Split doubles-style names on commas for stacked display on the main scoreboard. */
+export function splitCourtTeamDisplayName(name: string): string[] {
+    if (!name.includes(",")) {
+        return [name];
+    }
+
+    const parts = name.split(",").map((part) => part.trim()).filter(Boolean);
+    return parts.length > 0 ? parts : [name];
+}
+
 export function resolveTeamName(
     team: "A" | "B",
     matchInfo: Pick<MatchInfo, "teamAName" | "teamBName">,

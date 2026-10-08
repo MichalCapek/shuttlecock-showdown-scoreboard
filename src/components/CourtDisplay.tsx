@@ -8,11 +8,11 @@ interface CourtDisplayProps {
 }
 
 const CourtDisplay = ({ courtNumber, data }: CourtDisplayProps) => {
-    const accent = courtNumber === 1 ? "blue" : "red";
+    const accent = courtNumber % 2 === 1 ? "blue" : "red";
 
     return (
-        <div className="flex h-full min-h-0 flex-col px-2 py-2 sm:px-3 sm:py-3">
-            <div className="mb-1 flex shrink-0 flex-col gap-1 sm:mb-2">
+        <div className="scoreboard-court-display flex h-full min-h-0 flex-col px-2 py-1.5 sm:px-3 sm:py-2">
+            <div className="scoreboard-court-meta mb-1 flex shrink-0 flex-col gap-0.5 sm:mb-1">
                 <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                     <span
                         className={cn(

@@ -8,7 +8,7 @@ import { LoadingScreen } from "@/components/dashboard/v1/LoadingScreen";
 import { ScoreboardShell } from "@/components/dashboard/v1/ScoreboardShell";
 
 const DashboardV1 = () => {
-    const { court1, court2, override1, override2, matchInfo, isLoading } = useScoreboardData();
+    const { courts, matchInfo, isLoading } = useScoreboardData();
 
     if (isLoading || !matchInfo) {
         return <LoadingScreen variant="scoreboard" />;
@@ -16,13 +16,18 @@ const DashboardV1 = () => {
 
     const { title, round, awayLogo, overallScoreA, overallScoreB } = matchInfo;
 
-    const court1TeamA = resolveTeamName("A", matchInfo, override1.overrideNames);
-    const court1TeamB = resolveTeamName("B", matchInfo, override1.overrideNames);
-    const court2TeamA = resolveTeamName("A", matchInfo, override2.overrideNames);
-    const court2TeamB = resolveTeamName("B", matchInfo, override2.overrideNames);
+    const courtDisplays = courts.map((court) => {
+        const teamAName = resolveTeamName("A", matchInfo, court.overrides.overrideNames);
+        const teamBName = resolveTeamName("B", matchInfo, court.overrides.overrideNames);
+        const data = buildCourtData(
+            court.score.score,
+            teamAName,
+            teamBName,
+            court.courtNumber % 2 === 1 ? "home" : "away"
+        );
 
-    const court1Data = buildCourtData(court1.score, court1TeamA, court1TeamB, "home");
-    const court2Data = buildCourtData(court2.score, court2TeamA, court2TeamB, "away");
+        return <CourtDisplay key={court.courtId} courtNumber={court.courtNumber} data={data} />;
+    });
 
     return (
         <ScoreboardShell
@@ -38,8 +43,7 @@ const DashboardV1 = () => {
                     awayLogoFileName={awayLogo ?? ""}
                 />
             }
-            courtLeft={<CourtDisplay courtNumber={1} data={court1Data} />}
-            courtRight={<CourtDisplay courtNumber={2} data={court2Data} />}
+            courts={courtDisplays}
             footer={<SponsorArea />}
         />
     );

@@ -1,3 +1,5 @@
+import type { DashboardVisibleCourts } from "@/lib/dashboardCourts";
+
 export interface CourtScore {
     teamA: number;
     teamB: number;
@@ -24,6 +26,7 @@ export interface MatchInfo {
 export interface MatchInfoWithOverallScore extends MatchInfo {
     overallScoreA: number;
     overallScoreB: number;
+    dashboardVisibleCourts?: DashboardVisibleCourts;
 }
 
 export interface OverrideNames {

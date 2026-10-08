@@ -110,9 +110,31 @@ body.stream-overlay {
   --background: 0 0% 0% !important;
 }
 
+body.perimeter-display {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #ffffff !important;
+  --background: 0 0% 100% !important;
+}
+
 body.transparent-overlay #root,
 body.stream-overlay #root {
   background-color: transparent !important;
+}
+
+body.perimeter-display #root {
+  background-color: #ffffff !important;
+}
+
+body.perimeter-display--transparent,
+body.perimeter-display--transparent #root {
+  background-color: transparent !important;
+}
+
+body.stream-overlay--white,
+body.stream-overlay--white #root {
+  background-color: #ffffff !important;
 }
 
 /* Stream overlay (OBS) – transparent page + score flash animation */
@@ -215,6 +237,223 @@ body.stream-overlay {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
 }
 
+/* Perimeter display (/perimeter/:courtId) – 192px strip, white background */
+.perimeter-root {
+  height: 192px;
+  max-height: 192px;
+  width: 1000px;
+  max-width: 1000px;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.perimeter-panel {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border-bottom: 2px solid #94a3b8;
+  background: #ffffff;
+}
+
+.perimeter-root--transparent,
+.perimeter-panel--transparent {
+  background: transparent;
+}
+
+.perimeter-panel--transparent {
+  border-bottom-color: transparent;
+}
+
+.perimeter-rail {
+  height: 2px;
+  flex-shrink: 0;
+  background: linear-gradient(to right, #004a90, rgba(0, 0, 0, 0.12), #e3161b);
+}
+
+.perimeter-body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0.1rem 0.5rem 0.15rem;
+}
+
+.perimeter-court-label {
+  display: flex;
+  width: 3.25rem;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  border-radius: 0.35rem;
+  padding: 0.15rem 0.2rem;
+  text-align: center;
+  color: #ffffff;
+}
+
+.perimeter-court-label-text {
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.perimeter-court-label-number {
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.perimeter-court-label--blue {
+  background: #004a90;
+}
+
+.perimeter-court-label--red {
+  background: #e3161b;
+}
+
+.perimeter-scoreboard {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+}
+
+.perimeter-grid {
+  --perimeter-score-col-width: 6.5rem;
+  display: grid;
+  width: 100%;
+  align-items: center;
+  row-gap: 0.1rem;
+  column-gap: 0.35rem;
+}
+
+.perimeter-team-name {
+  font-size: 2.15rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #000000;
+}
+
+.perimeter-score {
+  font-size: 2.85rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.perimeter-set-past {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  border-radius: 0.4rem;
+  border: 2px solid #475569;
+  background: #dbeafe;
+  padding: 0.15rem 0.35rem;
+  font-size: 2.85rem;
+  font-weight: 900;
+  color: #0f172a;
+  text-align: center;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.perimeter-set-current {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  border-radius: 0.4rem;
+  border: 3px solid #0f172a;
+  padding: 0.1rem 0.35rem;
+  font-size: 4rem;
+  font-weight: 900;
+  color: #ffffff;
+  text-align: center;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.perimeter-set-current--blue {
+  background: #004a90;
+  border-color: #002d57;
+}
+
+.perimeter-set-current--red {
+  background: #e3161b;
+  border-color: #9f0f13;
+}
+
+.perimeter-set-current--serving {
+  outline: 3px solid #000000;
+  outline-offset: 1px;
+}
+
+.perimeter-shuttlecock {
+  height: 2.35rem;
+  width: 2.35rem;
+  object-fit: contain;
+}
+
+.perimeter-serve-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.55rem;
+  border: 3px solid #000000;
+  padding: 0.2rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.perimeter-serve-indicator--blue {
+  background: #004a90;
+}
+
+.perimeter-serve-indicator--red {
+  background: #e3161b;
+}
+
+.perimeter-server-slot {
+  width: 3rem;
+}
+
+.perimeter-match-score {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.1rem;
+  border-left: 2px solid #64748b;
+  padding-left: 0.65rem;
+  min-width: 5rem;
+}
+
+.perimeter-match-score-label {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #1e293b;
+}
+
+.perimeter-match-score-value {
+  font-size: 2.75rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: #004a90;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
 /* Root scoreboard – arena broadcast aesthetic */
 @keyframes scoreboard-pulse {
   0%, 100% { opacity: 1; }
@@ -270,19 +509,87 @@ body.stream-overlay {
   container-type: inline-size;
 }
 
+.scoreboard-court-cell {
+  container-type: size;
+}
+
+.scoreboard-courts-grid {
+  grid-auto-rows: minmax(0, 1fr);
+}
+
 .scoreboard-tv-court-score {
   width: 100%;
   max-width: 100%;
-  font-size: clamp(1.75rem, 50cqi, 14rem);
+  min-height: 1.75rem;
+  font-size: clamp(2rem, min(48cqi, 38cqh), 14rem);
   font-weight: 900;
-  line-height: 0.85;
+  line-height: 0.9;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
   color: #ffffff;
   text-shadow:
     0 4px 0 rgba(0, 0, 0, 0.6),
     0 0 60px rgba(255, 255, 255, 0.18);
-  overflow: hidden;
+}
+
+.scoreboard-arena--courts-1 .scoreboard-tv-court-score,
+.scoreboard-arena--courts-2 .scoreboard-tv-court-score {
+  font-size: clamp(2.5rem, min(42cqi, 40cqh), 14rem);
+}
+
+.scoreboard-arena--courts-1 .scoreboard-tv-team-name-court,
+.scoreboard-arena--courts-2 .scoreboard-tv-team-name-court {
+  font-size: clamp(0.85rem, min(12cqi, 9cqh), 2.5rem);
+}
+
+.scoreboard-arena--courts-3 .scoreboard-tv-court-score {
+  font-size: clamp(1.75rem, min(42cqi, 32cqh), 10rem);
+}
+
+.scoreboard-arena--courts-4 .scoreboard-tv-court-score,
+.scoreboard-arena--courts-5 .scoreboard-tv-court-score {
+  font-size: clamp(2rem, min(38cqi, 26cqh), 7.5rem);
+}
+
+.scoreboard-arena--courts-3 .scoreboard-tv-team-name-court {
+  font-size: clamp(0.7rem, min(11cqi, 8cqh), 1.85rem);
+}
+
+.scoreboard-arena--courts-4 .scoreboard-tv-team-name-court,
+.scoreboard-arena--courts-5 .scoreboard-tv-team-name-court {
+  font-size: clamp(0.75rem, min(11cqi, 8.5cqh), 1.75rem);
+}
+
+.scoreboard-arena--courts-4 .scoreboard-tv-team-name-court--stacked,
+.scoreboard-arena--courts-5 .scoreboard-tv-team-name-court--stacked {
+  font-size: clamp(0.7rem, min(10cqi, 7.5cqh), 1.55rem);
+}
+
+.scoreboard-arena--courts-4 .scoreboard-past-sets-slot,
+.scoreboard-arena--courts-5 .scoreboard-past-sets-slot {
+  min-height: 0;
+}
+
+.scoreboard-arena--courts-4 .scoreboard-tv-past-set,
+.scoreboard-arena--courts-5 .scoreboard-tv-past-set {
+  font-size: clamp(0.7rem, min(6cqi, 4.5cqh), 1.35rem);
+  padding: 0.15rem 0.45rem;
+}
+
+.scoreboard-arena--courts-4 .scoreboard-service-slot,
+.scoreboard-arena--courts-5 .scoreboard-service-slot {
+  min-height: clamp(1.1rem, 3cqh, 2rem);
+}
+
+.scoreboard-arena--courts-4 .scoreboard-court-meta,
+.scoreboard-arena--courts-5 .scoreboard-court-meta {
+  font-size: 0.9em;
+}
+
+.scoreboard-arena--courts-5 .scoreboard-courts-grid {
+  gap: 0.35rem;
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
 }
 
 .scoreboard-tv-court-score--serving {
@@ -316,13 +623,21 @@ body.stream-overlay {
 }
 
 .scoreboard-tv-team-name-court {
-  font-size: clamp(0.6rem, 9cqi, 2.25rem);
+  font-size: clamp(0.75rem, 11cqi, 2.25rem);
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.15;
   color: rgba(255, 255, 255, 0.95);
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
   overflow-wrap: break-word;
   text-wrap: pretty;
+}
+
+.scoreboard-tv-team-name-court--stacked {
+  line-height: 1.1;
+}
+
+.scoreboard-tv-team-name-court--stacked span + span {
+  margin-top: 0.12em;
 }
 
 @media (max-width: 1023px) {
@@ -366,6 +681,78 @@ body.stream-overlay {
   font-variant-numeric: tabular-nums;
   color: rgba(255, 255, 255, 0.9);
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* All courts stacked view (/allCourts) – detached stream-overlay panels */
+.all-courts {
+  background-color: #001428;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 15% 0%, rgba(0, 74, 144, 0.35) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 45% at 85% 100%, rgba(227, 22, 27, 0.28) 0%, transparent 55%);
+}
+
+.all-courts-card {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+
+.all-courts-panel {
+  width: 100%;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+
+.all-courts-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  border-radius: 0.4rem;
+  padding: 0.2rem 0.35rem;
+  font-size: clamp(0.6rem, 1.1vh, 0.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.all-courts-label--blue {
+  background: #004a90;
+}
+
+.all-courts-label--red {
+  background: #e3161b;
+}
+
+.all-courts-panel .stream-overlay-team-name {
+  font-size: clamp(1.35rem, 2.8vh, 2.1rem);
+  line-height: 1.15;
+}
+
+.all-courts-panel .stream-overlay-set-current {
+  min-width: clamp(2.75rem, 5.5vh, 4rem);
+  font-size: clamp(2.25rem, 4.2vh, 3.5rem);
+  padding: 0.3rem 0.7rem;
+  line-height: 1;
+}
+
+.all-courts-panel .stream-overlay-set-past {
+  min-width: clamp(2.25rem, 4.2vh, 3.25rem);
+  padding: 0.25rem 0.55rem;
+  font-size: clamp(1.35rem, 2.5vh, 2rem);
+  line-height: 1;
+}
+
+.all-courts-panel .stream-overlay-score {
+  font-weight: 800;
+}
+
+.all-courts-panel img[alt="servis"] {
+  height: clamp(1.35rem, 2.6vh, 2.25rem);
+  width: clamp(1.35rem, 2.6vh, 2.25rem);
 }
 
 /* Fixed slot so scores align whether or not a side is serving */
@@ -640,8 +1027,7 @@ body.stream-overlay {
 
 .court-control-actions {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(10px);
+  background: #001428;
 }
 
 .court-control .court-control-btn {

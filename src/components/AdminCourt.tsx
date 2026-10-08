@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
     ArrowLeftRight,
@@ -26,6 +26,7 @@ import NotFound from "@/pages/NotFound";
 import { cn } from "@/lib/utils";
 import { isCourtId, getCourtLabel, type CourtId } from "@/lib/courts";
 import { resolveTeamName } from "@/lib/scoreboard";
+import { buildTrackerUpdatesFromOverrideNames } from "@/lib/courtTrackerRules";
 import type { PlayerSlot } from "@/types";
 
 function ActionButton({
@@ -46,7 +47,7 @@ function ActionButton({
             variant={variant === "default" ? "default" : variant}
             onClick={onClick}
             className={cn(
-                "court-control-btn flex-col gap-0.5 px-1 text-[9px] font-medium leading-tight xs:text-[10px]",
+                "court-control-btn shrink-0 flex-col gap-0.5 px-1 text-[9px] font-medium leading-tight xs:text-[10px]",
                 variant === "outline" && "admin-outline-btn",
                 className
             )}
@@ -73,8 +74,6 @@ function AdminCourtContent({ courtId }: { courtId: CourtId }) {
         applyPointScored,
         syncServerPosition,
         reset: resetTracker,
-        getDisplayName: getTrackerDisplayName,
-        getSinglesNameForSide,
         isHomeOnLeft,
     } = useCourtTracker(courtId);
 
@@ -87,9 +86,25 @@ function AdminCourtContent({ courtId }: { courtId: CourtId }) {
     const getTeamName = (team: "A" | "B") =>
         matchInfo ? resolveTeamName(team, matchInfo, overrideNames) : "";
 
+    useEffect(() => {
+        const updates = buildTrackerUpdatesFromOverrideNames(overrideNames, tracker);
+        if (!updates) return;
+
+        const changed = (Object.keys(updates) as (keyof typeof updates)[]).some(
+            (key) => tracker[key] !== updates[key]
+        );
+        if (changed) saveTracker(updates);
+        // Only react to override changes; side swaps and manual player edits stay in control.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [overrideNames]);
+
     const handleEndSet = async () => {
         const ok = await endSet();
-        if (!ok) toast.error("Nepodařilo se ukončit set");
+        if (!ok) {
+            toast.error("Nepodařilo se ukončit set");
+            return;
+        }
+        swapSides();
         setConfirmAction(null);
     };
 
@@ -201,30 +216,33 @@ function AdminCourtContent({ courtId }: { courtId: CourtId }) {
     };
 
     const actionBar = (
-        <div className="flex items-stretch gap-1 pt-1.5 pb-[max(0.35rem,env(safe-area-inset-bottom))] xs:gap-1.5 lg:gap-2">
+        <div className="flex flex-nowrap items-stretch gap-1 overflow-x-auto pt-1.5 pb-[max(0.35rem,env(safe-area-inset-bottom))] xs:gap-1.5 lg:gap-2">
             <ActionButton
                 onClick={swapSides}
                 icon={ArrowLeftRight}
                 label="Prohodit"
-                className="min-w-[3rem] xs:min-w-[3.25rem]"
+                className="min-w-[3rem] shrink-0 xs:min-w-[3.25rem]"
             />
             <ActionButton
                 onClick={openNameDialog}
                 icon={Pencil}
                 label="Jména"
-                className="min-w-[3rem] xs:min-w-[3.25rem]"
+                className="min-w-[3rem] shrink-0 xs:min-w-[3.25rem]"
             />
             <Button
+                type="button"
                 onClick={() => setConfirmAction("endSet")}
-                className="court-control-btn min-w-0 flex-[2] gap-1 bg-brand-blue px-2 text-xs font-semibold hover:bg-brand-blue/90 xs:text-sm"
+                className="court-control-btn min-w-[6.75rem] shrink-0 flex-1 gap-1 bg-brand-blue px-2 text-xs font-semibold hover:bg-brand-blue/90 xs:text-sm"
+                aria-label="Konec setu"
             >
-                <Flag className="h-4 w-4 shrink-0" />
-                Konec setu
+                <Flag className="h-4 w-4 shrink-0" aria-hidden />
+                <span className="shrink-0 whitespace-nowrap">Konec setu</span>
             </Button>
             <Button
+                type="button"
                 variant="destructive"
                 onClick={() => setConfirmAction("reset")}
-                className="court-control-btn min-w-[3rem] flex-col gap-0.5 px-1 text-[9px] font-medium leading-tight xs:min-w-[3.25rem] xs:text-[10px]"
+                className="court-control-btn min-w-[3rem] shrink-0 flex-col gap-0.5 px-1 text-[9px] font-medium leading-tight xs:min-w-[3.25rem] xs:text-[10px]"
             >
                 <Trash2 className="h-4 w-4 shrink-0" />
                 Reset
@@ -248,8 +266,6 @@ function AdminCourtContent({ courtId }: { courtId: CourtId }) {
                                 scoreB={score.teamB}
                                 teamAName={getTeamName("A")}
                                 teamBName={getTeamName("B")}
-                                getDisplayName={getTrackerDisplayName}
-                                getSinglesNameForSide={getSinglesNameForSide}
                                 onSetGameMode={setGameMode}
                                 onSwapPartnersOnSide={swapPartnersOnSide}
                                 onSavePlayers={handleSavePlayers}

@@ -1,6 +1,9 @@
+import { parseDashboardVisibleCourts } from "@/lib/dashboardCourts";
 import type { CourtScore, MatchInfoWithOverallScore } from "@/types";
 
 export function parseMatchDoc(data: Record<string, unknown>): MatchInfoWithOverallScore {
+    const dashboardVisibleCourts = parseDashboardVisibleCourts(data.dashboardVisibleCourts);
+
     return {
         teamAName: (data.teamAName as string) ?? "Tým A",
         teamBName: (data.teamBName as string) ?? "Tým B",
@@ -9,6 +12,7 @@ export function parseMatchDoc(data: Record<string, unknown>): MatchInfoWithOvera
         overallScoreA: (data.overallScoreA as number) ?? 0,
         overallScoreB: (data.overallScoreB as number) ?? 0,
         awayLogo: (data.awayLogo as string) ?? "",
+        ...(dashboardVisibleCourts ? { dashboardVisibleCourts } : {}),
     };
 }
 

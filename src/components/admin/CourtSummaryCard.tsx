@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Pencil, Trash2 } from "lucide-react";
+import { ArrowRight, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -19,8 +19,11 @@ interface CourtSummaryCardProps {
     data: CourtScore | null;
     teamAName: string;
     teamBName: string;
+    showOnDashboard: boolean;
+    onShowOnDashboardChange: (visible: boolean) => void;
     onEditNames: () => void;
     onClearOverrides: () => void;
+    onReset: () => void;
 }
 
 export function CourtSummaryCard({
@@ -29,8 +32,11 @@ export function CourtSummaryCard({
     data,
     teamAName,
     teamBName,
+    showOnDashboard,
+    onShowOnDashboardChange,
     onEditNames,
     onClearOverrides,
+    onReset,
 }: CourtSummaryCardProps) {
     return (
         <Card className="admin-card">
@@ -91,6 +97,29 @@ export function CourtSummaryCard({
 
                         <Separator className="admin-separator" />
 
+                        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5">
+                            <span className="text-sm text-white/90">
+                                Zobrazit na hlavním scoreboardu (/)
+                            </span>
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-checked={showOnDashboard}
+                                onClick={() => onShowOnDashboardChange(!showOnDashboard)}
+                                className={cn(
+                                    "relative h-6 w-11 shrink-0 rounded-full transition-colors",
+                                    showOnDashboard ? "bg-brand-blue" : "bg-white/25"
+                                )}
+                            >
+                                <span
+                                    className={cn(
+                                        "absolute top-0.5 block h-5 w-5 rounded-full bg-white shadow transition-transform",
+                                        showOnDashboard ? "translate-x-[1.35rem]" : "translate-x-0.5"
+                                    )}
+                                />
+                            </button>
+                        </label>
+
                         <div className="flex flex-col gap-2 xs:flex-row xs:flex-wrap">
                             <Button
                                 variant="outline"
@@ -109,6 +138,15 @@ export function CourtSummaryCard({
                             >
                                 <Trash2 className="h-3.5 w-3.5" />
                                 Vymazat přepis
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={onReset}
+                                className="admin-outline-btn min-h-[44px] w-full gap-1.5 border-red-400/40 text-red-200 hover:bg-red-500/10 hover:text-red-100 xs:w-auto"
+                            >
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                Reset kurtu
                             </Button>
                         </div>
                     </>

@@ -1,5 +1,6 @@
 import ShuttlecockIcon from "../../assets/shuttlecock.png";
 import type { TeamData } from "@/types";
+import { splitCourtTeamDisplayName } from "@/lib/scoreboard";
 import { cn } from "@/lib/utils";
 
 interface TeamScoreBoxProps {
@@ -9,6 +10,8 @@ interface TeamScoreBoxProps {
 }
 
 export const TeamScoreBox = ({ team, isServer, accent = "blue" }: TeamScoreBoxProps) => {
+    const nameLines = splitCourtTeamDisplayName(team.shortName);
+
     return (
         <div
             className={cn(
@@ -21,14 +24,23 @@ export const TeamScoreBox = ({ team, isServer, accent = "blue" }: TeamScoreBoxPr
                     : "border-white/20 bg-black/20"
             )}
         >
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-1.5 py-2 text-center xs:px-2 sm:px-4 sm:py-4 md:px-5 md:py-5">
-                <p className="scoreboard-tv-team-name-court mb-2 w-full shrink-0 break-words leading-tight sm:mb-3">
-                    {team.shortName}
-                </p>
+            <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-1.5 py-1.5 text-center xs:px-2 sm:px-3 sm:py-2 md:px-4 md:py-3">
+                <div
+                    className={cn(
+                        "scoreboard-tv-team-name-court mb-1 w-full min-h-0 shrink sm:mb-1.5",
+                        nameLines.length > 1 && "scoreboard-tv-team-name-court--stacked"
+                    )}
+                >
+                    {nameLines.map((line, index) => (
+                        <span key={index} className="block leading-tight">
+                            {line}
+                        </span>
+                    ))}
+                </div>
 
                 <div
                     className={cn(
-                        "scoreboard-tv-court-score flex flex-1 items-center justify-center",
+                        "scoreboard-tv-court-score flex shrink-0 items-center justify-center",
                         isServer && "scoreboard-tv-court-score--serving"
                     )}
                 >

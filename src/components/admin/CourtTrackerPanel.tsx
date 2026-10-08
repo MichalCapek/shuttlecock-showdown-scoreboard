@@ -3,10 +3,12 @@ import { ArrowLeft, ArrowRight, ArrowUpDown, Pencil, Users, User } from "lucide-
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { CourtSide, CourtTrackerState, GameMode, PlayerSlot } from "@/types";
-import { teamForSlot } from "@/lib/courtTrackerRules";
 import {
     getSinglesPositions,
+    resolveCourtPlayerName,
+    resolveCourtSinglesNameForSide,
     SLOT_POSITIONS,
+    teamForSlot,
     teamOnLeft,
 } from "@/lib/courtTrackerRules";
 import shuttlecock from "../../../assets/shuttlecock.png";
@@ -20,8 +22,6 @@ interface CourtTrackerPanelProps {
     scoreB: number;
     teamAName: string;
     teamBName: string;
-    getDisplayName: (slot: PlayerSlot) => string;
-    getSinglesNameForSide: (side: CourtSide) => string;
     onSetGameMode: (mode: GameMode) => void;
     onSwapPartnersOnSide: (side: CourtSide) => void;
     onSavePlayers: (players: Record<PlayerSlot, string>) => void;
@@ -86,8 +86,6 @@ export function CourtTrackerPanel({
     scoreB,
     teamAName,
     teamBName,
-    getDisplayName,
-    getSinglesNameForSide,
     onSetGameMode,
     onSwapPartnersOnSide,
     onSavePlayers,
@@ -111,6 +109,12 @@ export function CourtTrackerPanel({
     const homeOnLeft = teamOnLeft("A", tracker.teamASide);
     const leftTeamName = homeOnLeft ? teamAName : teamBName;
     const rightTeamName = homeOnLeft ? teamBName : teamAName;
+    const getTeamName = (team: "A" | "B") => (team === "A" ? teamAName : teamBName);
+    const getCourtPlayerName = (slot: PlayerSlot) =>
+        resolveCourtPlayerName(slot, tracker, getTeamName);
+    const getCourtSinglesNameForSide = (side: CourtSide) =>
+        resolveCourtSinglesNameForSide(side, tracker, getTeamName);
+    const getSlotPlaceholder = (slot: PlayerSlot) => getTeamName(teamForSlot(slot, tracker.teamASide));
 
     const handleSlotClick = (slot: PlayerSlot) => {
         const team = teamForSlot(slot, tracker.teamASide);
@@ -187,7 +191,7 @@ export function CourtTrackerPanel({
                         {[singlesLayout.serverSlot, singlesLayout.receiverSlot].map((slot) => {
                             const isServer = slot === singlesLayout.serverSlot;
                             const side = slot.startsWith("left") ? "left" : "right";
-                            const name = getSinglesNameForSide(side as CourtSide);
+                            const name = getCourtSinglesNameForSide(side as CourtSide);
 
                             return (
                                 <div key={slot} className={cn("absolute z-20", SLOT_POSITIONS[slot])}>
@@ -216,7 +220,7 @@ export function CourtTrackerPanel({
                                 className={cn("pointer-events-none absolute z-20", SLOT_POSITIONS[slot])}
                             >
                                 <PlayerChip
-                                    name={getDisplayName(slot)}
+                                    name={getCourtPlayerName(slot)}
                                     isServer={tracker.serverSlot === slot}
                                     onClick={() => handleSlotClick(slot)}
                                 />
@@ -253,6 +257,7 @@ export function CourtTrackerPanel({
                 open={showEdit}
                 onOpenChange={setShowEdit}
                 tracker={tracker}
+                getSlotPlaceholder={getSlotPlaceholder}
                 onSave={onSavePlayers}
             />
         </div>

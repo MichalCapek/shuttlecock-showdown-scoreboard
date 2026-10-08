@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+    buildTrackerUpdatesFromOverrideNames,
     getServiceSlotForScore,
+    parseDoublesPlayerNames,
     partnerSlot,
+    resolveCourtPlayerName,
+    resolveCourtSinglesNameForSide,
     sideForSlot,
+    swapSidesPlayerNames,
+    swapSidesSlot,
     teamForSlot,
     teamOnLeft,
 } from "./courtTrackerRules";
@@ -36,6 +42,33 @@ describe("partnerSlot", () => {
     });
 });
 
+describe("swapSidesSlot", () => {
+    it("maps positions diagonally across the net", () => {
+        expect(swapSidesSlot("leftBottom")).toBe("rightTop");
+        expect(swapSidesSlot("rightTop")).toBe("leftBottom");
+        expect(swapSidesSlot("leftTop")).toBe("rightBottom");
+        expect(swapSidesSlot("rightBottom")).toBe("leftTop");
+    });
+});
+
+describe("swapSidesPlayerNames", () => {
+    it("moves each player diagonally when teams switch ends", () => {
+        expect(
+            swapSidesPlayerNames({
+                leftTop: "Alice",
+                leftBottom: "Bob",
+                rightTop: "Carol",
+                rightBottom: "Dave",
+            })
+        ).toEqual({
+            leftTop: "Dave",
+            leftBottom: "Carol",
+            rightTop: "Bob",
+            rightBottom: "Alice",
+        });
+    });
+});
+
 describe("getServiceSlotForScore", () => {
     it("uses right service court on even scores", () => {
         expect(getServiceSlotForScore("A", "left", 0)).toBe("leftBottom");
@@ -45,5 +78,125 @@ describe("getServiceSlotForScore", () => {
     it("uses left service court on odd scores", () => {
         expect(getServiceSlotForScore("A", "left", 1)).toBe("leftTop");
         expect(getServiceSlotForScore("A", "left", 3)).toBe("leftTop");
+    });
+});
+
+describe("resolveCourtPlayerName", () => {
+    const tracker = {
+        leftTop: "",
+        leftBottom: "",
+        rightTop: "",
+        rightBottom: "",
+        teamASide: "left" as const,
+    };
+
+    const getTeamName = (team: "A" | "B") => (team === "A" ? "Home FC" : "Away FC");
+
+    it("returns stored player name when set", () => {
+        expect(
+            resolveCourtPlayerName("leftTop", { ...tracker, leftTop: "Jan Novák" }, getTeamName)
+        ).toBe("Jan Novák");
+    });
+
+    it("falls back to team name for the slot side when empty", () => {
+        expect(resolveCourtPlayerName("leftBottom", tracker, getTeamName)).toBe("Home FC");
+        expect(resolveCourtPlayerName("rightTop", tracker, getTeamName)).toBe("Away FC");
+    });
+
+    it("uses team on the correct side after swapping sides", () => {
+        const swapped = { ...tracker, teamASide: "right" as const };
+        expect(resolveCourtPlayerName("leftTop", swapped, getTeamName)).toBe("Away FC");
+        expect(resolveCourtPlayerName("rightTop", swapped, getTeamName)).toBe("Home FC");
+    });
+});
+
+describe("resolveCourtSinglesNameForSide", () => {
+    const tracker = {
+        leftTop: "",
+        leftBottom: "",
+        rightTop: "Eva Malá",
+        rightBottom: "",
+        teamASide: "left" as const,
+    };
+
+    const getTeamName = (team: "A" | "B") => (team === "A" ? "Home FC" : "Away FC");
+
+    it("returns stored singles name when set", () => {
+        expect(resolveCourtSinglesNameForSide("right", tracker, getTeamName)).toBe("Eva Malá");
+    });
+
+    it("falls back to team name when singles slot is empty", () => {
+        expect(resolveCourtSinglesNameForSide("left", tracker, getTeamName)).toBe("Home FC");
+    });
+});
+
+describe("parseDoublesPlayerNames", () => {
+    it("parses two comma-separated names", () => {
+        expect(parseDoublesPlayerNames("Jan Novák, Petr Svoboda")).toEqual([
+            "Jan Novák",
+            "Petr Svoboda",
+        ]);
+        expect(parseDoublesPlayerNames("Jan,Petr")).toEqual(["Jan", "Petr"]);
+    });
+
+    it("returns null for single names or invalid input", () => {
+        expect(parseDoublesPlayerNames("Jan Novák")).toBeNull();
+        expect(parseDoublesPlayerNames("Jan, Petr, Eva")).toBeNull();
+        expect(parseDoublesPlayerNames("")).toBeNull();
+        expect(parseDoublesPlayerNames("Jan, ")).toBeNull();
+    });
+});
+
+describe("buildTrackerUpdatesFromOverrideNames", () => {
+    const baseTracker = {
+        teamASide: "left" as const,
+        leftTop: "",
+        leftBottom: "",
+        rightTop: "",
+        rightBottom: "",
+        gameMode: "singles" as const,
+    };
+
+    it("switches to doubles and assigns both teams when overrides contain pairs", () => {
+        expect(
+            buildTrackerUpdatesFromOverrideNames(
+                {
+                    teamANameOverride: "Alice, Bob",
+                    teamBNameOverride: "Carol, Dave",
+                },
+                baseTracker
+            )
+        ).toEqual({
+            gameMode: "doubles",
+            leftTop: "Alice",
+            leftBottom: "Bob",
+            rightTop: "Carol",
+            rightBottom: "Dave",
+        });
+    });
+
+    it("assigns team slots based on which side team A is on", () => {
+        expect(
+            buildTrackerUpdatesFromOverrideNames(
+                {
+                    teamANameOverride: "Alice, Bob",
+                    teamBNameOverride: "",
+                },
+                { ...baseTracker, teamASide: "right" }
+            )
+        ).toEqual({
+            gameMode: "doubles",
+            rightTop: "Alice",
+            rightBottom: "Bob",
+        });
+    });
+
+    it("returns null when no override contains a doubles pair", () => {
+        expect(
+            buildTrackerUpdatesFromOverrideNames(
+                { teamANameOverride: "Solo", teamBNameOverride: "Other" },
+                baseTracker
+            )
+        ).toBeNull();
     });
 });

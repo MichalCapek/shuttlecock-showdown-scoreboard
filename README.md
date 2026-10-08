@@ -1,16 +1,18 @@
 # Shuttlecock Showdown Scoreboard
 
-Real-time badminton scoreboard for BK Benátky tournaments. Displays live scores across two courts, overall match standings, and dedicated views for streaming and court-side displays. Score data is synced through Firebase Firestore so every screen updates instantly.
+Real-time badminton scoreboard for BK Benátky tournaments. Displays live scores across five courts, overall match standings, and dedicated views for streaming and court-side displays. Score data is synced through Firebase Firestore so every screen updates instantly.
 
 ## Features
 
-- **Main scoreboard** (`/`) — dual-court layout with match title, overall team scores, per-court set/score display (with per-court name overrides), and sponsor area
+- **Main scoreboard** (`/`) — multi-court layout with match title, overall team scores, per-court set/score display (with per-court name overrides), and sponsor area
 - **Per-court admin** (`/admin/:courtId`) — password-protected controls for scoring, server tracking, player positions (singles/doubles), match timer, and per-court team name overrides
 - **Global admin** (`/admin`) — manage match metadata (title, round, team names, logos), overall scores, and court summaries
-- **Stream overlay** (`/stream/:courtId`) — transparent overlay for OBS; uses per-court name overrides when set
+- **All courts view** (`/allCourts`) — compact stacked scoreboard of all 5 courts for a full-HD monitor
+- **Stream overlay** (`/stream/:courtId`) — transparent overlay for OBS; uses per-court name overrides when set; overall match score can be hidden via `?showOverallScore=0`
+- **Perimeter display** (`/perimeter/:courtId`) — compact white strip for 192px-tall perimeter screens; same score layout as stream overlay
 - **Single court view** (`/court/:courtId`) — full-screen display for one court
 
-Supported court IDs: `court1`, `court2`.
+Supported court IDs: `court1`, `court2`, `court3`, `court4`, `court5`.
 
 ## Tech stack
 
@@ -112,7 +114,7 @@ You can also run CLI commands directly via `npx`, e.g. `npx firebase deploy --on
 Admin panels are protected by passwords stored in Firestore:
 
 - **Global admin** (`/admin`) — password in the `admin/global` document
-- **Per-court admin** (`/admin/court1`, `/admin/court2`) — password in the corresponding `admin/{courtId}` document
+- **Per-court admin** (`/admin/court1` … `/admin/court5`) — password in the corresponding `admin/{courtId}` document
 
 Set these passwords directly in the Firebase console or via a one-time script before first use.
 
@@ -125,6 +127,23 @@ Global team names are set in `/admin` and shown in the overall score header. Per
 - The stream overlay (`/stream/:courtId`)
 
 The overall score section at the top of `/` always uses global team names and logos.
+
+## Stream overlay settings
+
+Control the overall match score footer on the stream overlay with a query parameter:
+
+- `/stream/court1?showOverallScore=0` — hide overall score
+- `/stream/court1?showOverallScore=1` — show overall score (default when omitted)
+- Accepted values: `0`/`1`, `true`/`false`, `yes`/`no`, `on`/`off` (case-insensitive)
+
+The same `showOverallScore` query parameter works on `/perimeter/:courtId`.
+
+Control the page background with the `background` query parameter:
+
+- `/perimeter/court1?background=transparent` — transparent background (default for `/stream/:courtId`)
+- `/perimeter/court1?background=white` — white background (default for `/perimeter/:courtId`)
+- `/stream/court1?background=white` — white background instead of transparent
+- Accepted values: `white`/`transparent`, `1`/`0`, `opaque`/`clear`
 
 ## Project structure
 
@@ -143,8 +162,10 @@ src/
 
 | Path | Description |
 |------|-------------|
-| `/` | Main dual-court scoreboard |
+| `/` | Main multi-court scoreboard |
+| `/allCourts` | Compact stacked view of all courts (1080p) |
 | `/admin` | Global match administration |
 | `/admin/:courtId` | Per-court scoring and controls |
 | `/stream/:courtId` | Transparent stream overlay |
+| `/perimeter/:courtId` | Perimeter strip display (192px, white) |
 | `/court/:courtId` | Single-court full-screen display |

@@ -4,8 +4,23 @@ import {
     computeEndSetUpdate,
     getSetHistory,
     resolveTeamName,
+    splitCourtTeamDisplayName,
 } from "./scoreboard";
 import { DEFAULT_COURT_SCORE } from "@/constants";
+
+describe("splitCourtTeamDisplayName", () => {
+    it("returns a single line when there is no comma", () => {
+        expect(splitCourtTeamDisplayName("Patzák L.")).toEqual(["Patzák L."]);
+    });
+
+    it("splits comma-separated doubles names into separate lines", () => {
+        expect(splitCourtTeamDisplayName("Muhammad, Dobešová")).toEqual(["Muhammad", "Dobešová"]);
+        expect(splitCourtTeamDisplayName("Kuchová A., Skrčená M.")).toEqual([
+            "Kuchová A.",
+            "Skrčená M.",
+        ]);
+    });
+});
 
 describe("resolveTeamName", () => {
     const matchInfo = { teamAName: "Benátky", teamBName: "Hosté" };

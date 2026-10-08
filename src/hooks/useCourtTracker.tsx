@@ -11,6 +11,8 @@ import {
     migrateLegacySlot,
     SLOT_PLACEHOLDERS,
     swapPartnerNamesOnSide,
+    swapSidesPlayerNames,
+    swapSidesSlot,
     teamOnLeft,
 } from "@/lib/courtTrackerRules";
 
@@ -75,20 +77,17 @@ export function useCourtTracker(courtId: string) {
     const swapSides = useCallback(() => {
         setTracker((prev) => {
             const newTeamASide: CourtSide = prev.teamASide === "left" ? "right" : "left";
-            const slotMap: Record<PlayerSlot, PlayerSlot> = {
-                leftTop: "rightTop",
-                leftBottom: "rightBottom",
-                rightTop: "leftTop",
-                rightBottom: "leftBottom",
-            };
+            const swappedNames = swapSidesPlayerNames({
+                leftTop: prev.leftTop,
+                leftBottom: prev.leftBottom,
+                rightTop: prev.rightTop,
+                rightBottom: prev.rightBottom,
+            });
             const next = {
                 ...prev,
-                leftTop: prev.rightTop,
-                leftBottom: prev.rightBottom,
-                rightTop: prev.leftTop,
-                rightBottom: prev.leftBottom,
+                ...swappedNames,
                 teamASide: newTeamASide,
-                serverSlot: slotMap[prev.serverSlot],
+                serverSlot: swapSidesSlot(prev.serverSlot),
             };
             persistTracker(courtId, next);
             return next;

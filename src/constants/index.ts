@@ -3,6 +3,9 @@ import type { CourtScore, CourtTrackerState } from "@/types";
 export const COURT_IDS = {
     COURT_1: "court1",
     COURT_2: "court2",
+    COURT_3: "court3",
+    COURT_4: "court4",
+    COURT_5: "court5",
 } as const;
 
 export const FIRESTORE_COLLECTIONS = {

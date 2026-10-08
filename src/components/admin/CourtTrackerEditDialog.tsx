@@ -11,12 +11,12 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import type { CourtTrackerState, PlayerSlot } from "@/types";
-import { SLOT_PLACEHOLDERS } from "@/lib/courtTrackerRules";
 
 interface CourtTrackerEditDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     tracker: CourtTrackerState;
+    getSlotPlaceholder: (slot: PlayerSlot) => string;
     onSave: (players: Record<PlayerSlot, string>) => void;
 }
 
@@ -36,6 +36,7 @@ export function CourtTrackerEditDialog({
     open,
     onOpenChange,
     tracker,
+    getSlotPlaceholder,
     onSave,
 }: CourtTrackerEditDialogProps) {
     const [players, setPlayers] = useState({
@@ -92,7 +93,7 @@ export function CourtTrackerEditDialog({
                                 onChange={(e) =>
                                     setPlayers((p) => ({ ...p, [slot]: e.target.value }))
                                 }
-                                placeholder={SLOT_PLACEHOLDERS[slot]}
+                                placeholder={getSlotPlaceholder(slot)}
                             />
                         </div>
                     ))}

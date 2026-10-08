@@ -3,10 +3,9 @@ import { doc, updateDoc } from "firebase/firestore";
 import { Save, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { db } from "@/lib/firebase";
-import { useCourtScore } from "@/hooks/useCourtScore";
+import { useAllCourtsBundle } from "@/hooks/useAllCourtsBundle";
 import { useMatchInfo } from "@/hooks/useMatchInfo";
 import { useGlobalAdminAuth } from "@/hooks/useAdminAuth";
-import { useOverrideNames } from "@/hooks/useOverrideNames";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,7 +19,8 @@ import {
 import { Separator } from "@/components/ui/separator";
 import type { MatchInfoWithOverallScore } from "@/types";
 import type { CourtId } from "@/lib/courts";
-import { FIRESTORE_COLLECTIONS, FIRESTORE_DOCS, COURT_IDS } from "@/constants";
+import { getCourtLabel } from "@/lib/courts";
+import { FIRESTORE_COLLECTIONS, FIRESTORE_DOCS } from "@/constants";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { CourtSummaryCard } from "@/components/admin/CourtSummaryCard";
@@ -29,21 +29,18 @@ import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { getAvailableAwayLogos } from "@/lib/teamLogos";
 import { resolveTeamName } from "@/lib/scoreboard";
+import { isCourtVisibleOnDashboard } from "@/lib/dashboardCourts";
 
 export default function AdminGlobal() {
     const { isAuthed, checkPassword } = useGlobalAdminAuth();
     const { matchInfo, loading: matchLoading } = useMatchInfo();
-    const court1 = useCourtScore(COURT_IDS.COURT_1);
-    const court2 = useCourtScore(COURT_IDS.COURT_2);
-    const { overrideNames: override1, saveOverrideNames: save1, clearOverrideNames: clear1 } =
-        useOverrideNames(COURT_IDS.COURT_1);
-    const { overrideNames: override2, saveOverrideNames: save2, clearOverrideNames: clear2 } =
-        useOverrideNames(COURT_IDS.COURT_2);
+    const { courts, byId } = useAllCourtsBundle();
 
     const [draft, setDraft] = useState<MatchInfoWithOverallScore | null>(null);
     const [isDirty, setIsDirty] = useState(false);
     const [activeCourt, setActiveCourt] = useState<CourtId | null>(null);
     const [showResetConfirm, setShowResetConfirm] = useState(false);
+    const [resetCourtId, setResetCourtId] = useState<CourtId | null>(null);
     const [saving, setSaving] = useState(false);
     const [tempOverride, setTempOverride] = useState({
         teamANameOverride: "",
@@ -81,28 +78,60 @@ export default function AdminGlobal() {
     };
 
     const handleResetCourts = async () => {
-        const ok1 = await court1.resetMatch();
-        const ok2 = await court2.resetMatch();
+        const results = await Promise.all(courts.map((court) => court.score.resetMatch()));
         setShowResetConfirm(false);
-        if (!ok1 || !ok2) {
-            toast.error("Nepodařilo se resetovat jeden nebo oba kurty");
+        if (results.some((ok) => !ok)) {
+            toast.error("Nepodařilo se resetovat jeden nebo více kurtů");
             return;
         }
-        toast.success("Oba kurty byly resetovány");
+        toast.success("Všechny kurty byly resetovány");
+    };
+
+    const handleResetSingleCourt = async () => {
+        if (!resetCourtId) return;
+
+        const label = getCourtLabel(resetCourtId);
+        const ok = await byId[resetCourtId].score.resetMatch();
+        setResetCourtId(null);
+
+        if (!ok) {
+            toast.error(`Nepodařilo se resetovat ${label}`);
+            return;
+        }
+        toast.success(`${label} byl resetován`);
+    };
+
+    const handleDashboardVisibilityChange = async (courtId: CourtId, visible: boolean) => {
+        if (!draft) return;
+
+        const dashboardVisibleCourts = {
+            ...(draft.dashboardVisibleCourts ?? {}),
+            [courtId]: visible,
+        };
+
+        setDraft((prev) => (prev ? { ...prev, dashboardVisibleCourts } : prev));
+
+        try {
+            await updateDoc(doc(db, FIRESTORE_COLLECTIONS.MATCH, FIRESTORE_DOCS.GLOBAL), {
+                dashboardVisibleCourts,
+            });
+        } catch (err) {
+            console.error("Chyba při ukládání viditelnosti kurtu:", err);
+            toast.error("Nepodařilo se uložit viditelnost na scoreboardu");
+        }
     };
 
     const handleClearOverrides = async (courtId: CourtId) => {
-        const fn = courtId === COURT_IDS.COURT_1 ? clear1 : clear2;
-        const ok = await fn();
+        const ok = await byId[courtId].overrides.clearOverrideNames();
         if (!ok) {
             toast.error("Nepodařilo se vymazat přepsaná jména");
             return;
         }
-        toast.success(`Přepsaná jména na ${courtId === COURT_IDS.COURT_1 ? "Kurtu 1" : "Kurtu 2"} byla vymazána`);
+        toast.success(`Přepsaná jména na ${getCourtLabel(courtId)} byla vymazána`);
     };
 
     const openModal = (courtId: CourtId) => {
-        const data = courtId === COURT_IDS.COURT_1 ? override1 : override2;
+        const data = byId[courtId].overrides.overrideNames;
         setTempOverride({
             teamANameOverride: data.teamANameOverride || "",
             teamBNameOverride: data.teamBNameOverride || "",
@@ -112,8 +141,10 @@ export default function AdminGlobal() {
 
     const saveOverride = async () => {
         if (!activeCourt) return;
-        const fn = activeCourt === COURT_IDS.COURT_1 ? save1 : save2;
-        const ok = await fn(tempOverride.teamANameOverride, tempOverride.teamBNameOverride);
+        const ok = await byId[activeCourt].overrides.saveOverrideNames(
+            tempOverride.teamANameOverride,
+            tempOverride.teamBNameOverride
+        );
         if (!ok) {
             toast.error("Nepodařilo se uložit jména");
             return;
@@ -124,8 +155,7 @@ export default function AdminGlobal() {
 
     const getTeamName = (courtId: CourtId, team: "A" | "B") => {
         if (!draft) return "—";
-        const overrides = courtId === COURT_IDS.COURT_1 ? override1 : override2;
-        return resolveTeamName(team, draft, overrides);
+        return resolveTeamName(team, draft, byId[courtId].overrides.overrideNames);
     };
 
     if (!isAuthed) {
@@ -270,30 +300,32 @@ export default function AdminGlobal() {
                 </Card>
 
                 <div className="space-y-4">
-                    <CourtSummaryCard
-                        courtId={COURT_IDS.COURT_1}
-                        label="Kurt 1"
-                        data={court1.score}
-                        teamAName={getTeamName(COURT_IDS.COURT_1, "A")}
-                        teamBName={getTeamName(COURT_IDS.COURT_1, "B")}
-                        onEditNames={() => openModal(COURT_IDS.COURT_1)}
-                        onClearOverrides={() => handleClearOverrides(COURT_IDS.COURT_1)}
-                    />
-                    <CourtSummaryCard
-                        courtId={COURT_IDS.COURT_2}
-                        label="Kurt 2"
-                        data={court2.score}
-                        teamAName={getTeamName(COURT_IDS.COURT_2, "A")}
-                        teamBName={getTeamName(COURT_IDS.COURT_2, "B")}
-                        onEditNames={() => openModal(COURT_IDS.COURT_2)}
-                        onClearOverrides={() => handleClearOverrides(COURT_IDS.COURT_2)}
-                    />
+                    {courts.map((court) => (
+                        <CourtSummaryCard
+                            key={court.courtId}
+                            courtId={court.courtId}
+                            label={getCourtLabel(court.courtId)}
+                            data={court.score.score}
+                            teamAName={getTeamName(court.courtId, "A")}
+                            teamBName={getTeamName(court.courtId, "B")}
+                            showOnDashboard={isCourtVisibleOnDashboard(
+                                draft.dashboardVisibleCourts,
+                                court.courtId
+                            )}
+                            onShowOnDashboardChange={(visible) =>
+                                handleDashboardVisibilityChange(court.courtId, visible)
+                            }
+                            onEditNames={() => openModal(court.courtId)}
+                            onClearOverrides={() => handleClearOverrides(court.courtId)}
+                            onReset={() => setResetCourtId(court.courtId)}
+                        />
+                    ))}
 
                     <Card className="admin-card admin-danger-card">
                         <CardHeader className="pb-3">
                             <CardTitle className="admin-danger-title text-base">Nebezpečná zóna</CardTitle>
                             <CardDescription className="admin-card-desc">
-                                Resetuje skóre, sety a historii na obou kurtách
+                                Resetuje skóre, sety a historii na všech kurtách
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -303,7 +335,7 @@ export default function AdminGlobal() {
                                 className="min-h-[44px] w-full gap-2 xs:w-auto"
                             >
                                 <RotateCcw className="h-4 w-4" />
-                                Reset obou kurtů
+                                Reset všech kurtů
                             </Button>
                         </CardContent>
                     </Card>
@@ -313,7 +345,7 @@ export default function AdminGlobal() {
             <TeamNameOverrideDialog
                 open={activeCourt !== null}
                 onOpenChange={(open) => !open && setActiveCourt(null)}
-                title={`Přepsání jmen – ${activeCourt === COURT_IDS.COURT_1 ? "Kurt 1" : activeCourt === COURT_IDS.COURT_2 ? "Kurt 2" : ""}`}
+                title={`Přepsání jmen – ${activeCourt ? getCourtLabel(activeCourt) : ""}`}
                 description="Přepsaná jména se zobrazí na vybraném kurtu na scoreboardu, streamu i court view"
                 teamAName={tempOverride.teamANameOverride}
                 teamBName={tempOverride.teamBNameOverride}
@@ -325,11 +357,21 @@ export default function AdminGlobal() {
             <ConfirmDialog
                 open={showResetConfirm}
                 onOpenChange={setShowResetConfirm}
-                title="Resetovat oba kurty?"
-                description="Tato akce vynuluje skóre, sety i historii na obou kurtách. Nelze ji vrátit zpět."
-                confirmLabel="Resetovat oba kurty"
+                title="Resetovat všechny kurty?"
+                description="Tato akce vynuluje skóre, sety i historii na všech kurtách. Nelze ji vrátit zpět."
+                confirmLabel="Resetovat všechny kurty"
                 destructive
                 onConfirm={handleResetCourts}
+            />
+
+            <ConfirmDialog
+                open={resetCourtId !== null}
+                onOpenChange={(open) => !open && setResetCourtId(null)}
+                title={resetCourtId ? `Resetovat ${getCourtLabel(resetCourtId)}?` : "Resetovat kurt?"}
+                description="Skóre, sety a historie na tomto kurtu budou vynulovány. Sledování kurtu v lokální administraci na zařízení rozhodčího se nezmění."
+                confirmLabel="Resetovat kurt"
+                destructive
+                onConfirm={handleResetSingleCourt}
             />
         </AdminLayout>
     );
