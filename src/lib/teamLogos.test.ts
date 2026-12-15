@@ -29,5 +29,7 @@ describe("loadAwayLogo", () => {
         const logos = getAvailableAwayLogos();
         expect(logos).toContain("kli_logo.png");
         expect(logos).toContain("bkbenatky_logo.png");
+        expect(logos).toContain("unity_brno_logo.png");
+        expect(logos).toContain("bo_chance_ostrava_logo.png");
     });
 });
