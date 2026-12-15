@@ -20,8 +20,22 @@ for (const [modulePath, loader] of Object.entries(awayLogoModules)) {
     awayLogoLoaders.set(baseName.toLowerCase(), loader);
 }
 
+const NON_AWAY_TEAM_LOGOS = new Set([
+    "benatky_logo.gif",
+    "bkbenatky_logo.png",
+    "cr_project_logo_new.png",
+    "shuttlecock.png",
+    "victor-logo.png",
+]);
+
 export function getAvailableAwayLogos(): string[] {
     return [...awayLogoLoaders.keys()].sort();
+}
+
+export function getSelectableAwayLogos(): string[] {
+    return getAvailableAwayLogos().filter(
+        (name) => !NON_AWAY_TEAM_LOGOS.has(name) && !name.includes("benatky")
+    );
 }
 
 export async function loadAwayLogo(fileName: string): Promise<string | null> {

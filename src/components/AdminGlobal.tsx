@@ -27,7 +27,7 @@ import { CourtSummaryCard } from "@/components/admin/CourtSummaryCard";
 import { TeamNameOverrideDialog } from "@/components/admin/TeamNameOverrideDialog";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { LoadingScreen } from "@/components/LoadingScreen";
-import { getAvailableAwayLogos } from "@/lib/teamLogos";
+import { getSelectableAwayLogos, loadAwayLogo, normalizeLogoFileName } from "@/lib/teamLogos";
 import { resolveTeamName } from "@/lib/scoreboard";
 import { isCourtVisibleOnDashboard } from "@/lib/dashboardCourts";
 
@@ -42,16 +42,39 @@ export default function AdminGlobal() {
     const [showResetConfirm, setShowResetConfirm] = useState(false);
     const [resetCourtId, setResetCourtId] = useState<CourtId | null>(null);
     const [saving, setSaving] = useState(false);
+    const [awayLogoPreview, setAwayLogoPreview] = useState<string | null>(null);
     const [tempOverride, setTempOverride] = useState({
         teamANameOverride: "",
         teamBNameOverride: "",
     });
+
+    const selectableAwayLogos = getSelectableAwayLogos();
+    const normalizedAwayLogo = normalizeLogoFileName(draft?.awayLogo || "").toLowerCase();
+    const awayLogoOptions =
+        normalizedAwayLogo && !selectableAwayLogos.includes(normalizedAwayLogo)
+            ? [normalizedAwayLogo, ...selectableAwayLogos]
+            : selectableAwayLogos;
 
     useEffect(() => {
         if (matchInfo && !isDirty) {
             setDraft(matchInfo);
         }
     }, [matchInfo, isDirty]);
+
+    useEffect(() => {
+        let cancelled = false;
+        const logoName = draft?.awayLogo || "";
+        if (!logoName) {
+            setAwayLogoPreview(null);
+            return;
+        }
+        void loadAwayLogo(logoName).then((url) => {
+            if (!cancelled) setAwayLogoPreview(url);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [draft?.awayLogo]);
 
     const handleInputChange = (key: keyof MatchInfoWithOverallScore, value: string | number) => {
         setIsDirty(true);
@@ -231,24 +254,37 @@ export default function AdminGlobal() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="awayLogo" className="admin-label">Logo B (název souboru)</Label>
-                                <Input
-                                    id="awayLogo"
-                                    className="admin-input"
-                                    value={draft.awayLogo || ""}
-                                    onChange={(e) => handleInputChange("awayLogo", e.target.value)}
-                                    placeholder="např. KLI_logo.png"
-                                />
-                                <p className="admin-muted text-xs">
-                                    Soubor musí být ve složce{" "}
-                                    <code className="rounded border border-white/15 bg-white/10 px-1">
-                                        assets/
-                                    </code>
-                                    . Dostupné:{" "}
-                                    {getAvailableAwayLogos()
-                                        .filter((name) => !name.includes("benatky") && name !== "shuttlecock.png")
-                                        .join(", ")}
-                                </p>
+                                <Label htmlFor="awayLogo" className="admin-label">Logo B (hosté)</Label>
+                                <div className="flex items-center gap-3">
+                                    <select
+                                        id="awayLogo"
+                                        className="admin-input flex h-10 w-full rounded-md border px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                                        value={normalizedAwayLogo}
+                                        onChange={(e) => handleInputChange("awayLogo", e.target.value)}
+                                    >
+                                        <option value="" className="bg-slate-900 text-white">
+                                            — Bez loga —
+                                        </option>
+                                        {awayLogoOptions.map((fileName) => (
+                                            <option
+                                                key={fileName}
+                                                value={fileName}
+                                                className="bg-slate-900 text-white"
+                                            >
+                                                {fileName}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    {awayLogoPreview && (
+                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-white/25 bg-white p-1">
+                                            <img
+                                                src={awayLogoPreview}
+                                                alt="Náhled loga hostů"
+                                                className="h-full w-full object-contain"
+                                            />
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         </fieldset>
 

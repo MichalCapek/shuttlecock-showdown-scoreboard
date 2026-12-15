@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getAvailableAwayLogos, loadAwayLogo, normalizeLogoFileName } from "./teamLogos";
+import {
+    getAvailableAwayLogos,
+    getSelectableAwayLogos,
+    loadAwayLogo,
+    normalizeLogoFileName,
+} from "./teamLogos";
 
 describe("normalizeLogoFileName", () => {
     it("strips assets/ prefix and whitespace", () => {
@@ -31,5 +36,17 @@ describe("loadAwayLogo", () => {
         expect(logos).toContain("bkbenatky_logo.png");
         expect(logos).toContain("unity_brno_logo.png");
         expect(logos).toContain("bo_chance_ostrava_logo.png");
+    });
+
+    it("excludes home, sponsor, and icon assets from selectable away logos", () => {
+        const selectable = getSelectableAwayLogos();
+        expect(selectable).toContain("unity_brno_logo.png");
+        expect(selectable).toContain("bo_chance_ostrava_logo.png");
+        expect(selectable).toContain("kli_logo.png");
+        expect(selectable).not.toContain("bkbenatky_logo.png");
+        expect(selectable).not.toContain("benatky_logo.gif");
+        expect(selectable).not.toContain("shuttlecock.png");
+        expect(selectable).not.toContain("victor-logo.png");
+        expect(selectable).not.toContain("cr_project_logo_new.png");
     });
 });
