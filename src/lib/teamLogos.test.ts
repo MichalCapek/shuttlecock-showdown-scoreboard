@@ -42,6 +42,7 @@ describe("loadAwayLogo", () => {
         const selectable = getSelectableAwayLogos();
         expect(selectable).toContain("unity_brno_logo.png");
         expect(selectable).toContain("bo_chance_ostrava_logo.png");
+        expect(selectable).toContain("meteor_praha_logo.png");
         expect(selectable).toContain("kli_logo.png");
         expect(selectable).not.toContain("bkbenatky_logo.png");
         expect(selectable).not.toContain("benatky_logo.gif");
