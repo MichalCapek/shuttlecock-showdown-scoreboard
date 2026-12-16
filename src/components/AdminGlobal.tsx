@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { doc, updateDoc } from "firebase/firestore";
-import { Save, RotateCcw } from "lucide-react";
+import { Save, RotateCcw, Download, Trash2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { db } from "@/lib/firebase";
 import { useAllCourtsBundle } from "@/hooks/useAllCourtsBundle";
 import { useMatchInfo } from "@/hooks/useMatchInfo";
 import { useGlobalAdminAuth } from "@/hooks/useAdminAuth";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -17,7 +18,7 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import type { MatchInfoWithOverallScore } from "@/types";
+import type { CbasGame, MatchInfoWithOverallScore } from "@/types";
 import type { CourtId } from "@/lib/courts";
 import { getCourtLabel } from "@/lib/courts";
 import { FIRESTORE_COLLECTIONS, FIRESTORE_DOCS } from "@/constants";
@@ -30,6 +31,7 @@ import { LoadingScreen } from "@/components/LoadingScreen";
 import { getSelectableAwayLogos, loadAwayLogo, normalizeLogoFileName } from "@/lib/teamLogos";
 import { resolveTeamName } from "@/lib/scoreboard";
 import { isCourtVisibleOnDashboard } from "@/lib/dashboardCourts";
+import { fetchCbasMatch } from "@/lib/cbas";
 
 export default function AdminGlobal() {
     const { isAuthed, checkPassword } = useGlobalAdminAuth();
@@ -42,6 +44,8 @@ export default function AdminGlobal() {
     const [showResetConfirm, setShowResetConfirm] = useState(false);
     const [resetCourtId, setResetCourtId] = useState<CourtId | null>(null);
     const [saving, setSaving] = useState(false);
+    const [cbasUrlInput, setCbasUrlInput] = useState("");
+    const [cbasLoading, setCbasLoading] = useState(false);
     const [awayLogoPreview, setAwayLogoPreview] = useState<string | null>(null);
     const [tempOverride, setTempOverride] = useState({
         teamANameOverride: "",
@@ -58,6 +62,7 @@ export default function AdminGlobal() {
     useEffect(() => {
         if (matchInfo && !isDirty) {
             setDraft(matchInfo);
+            setCbasUrlInput(matchInfo.cbasMatchUrl || "");
         }
     }, [matchInfo, isDirty]);
 
@@ -97,6 +102,64 @@ export default function AdminGlobal() {
             toast.error("Nastala chyba při ukládání");
         } finally {
             setSaving(false);
+        }
+    };
+
+    const handleLoadCbas = async () => {
+        if (!cbasUrlInput.trim()) {
+            toast.error("Zadejte URL utkání z czechbadminton.cz");
+            return;
+        }
+        setCbasLoading(true);
+        try {
+            const result = await fetchCbasMatch(cbasUrlInput);
+            await updateDoc(doc(db, FIRESTORE_COLLECTIONS.MATCH, FIRESTORE_DOCS.GLOBAL), {
+                cbasMatchUrl: result.matchUrl,
+                cbasGames: result.games,
+            });
+            setCbasUrlInput(result.matchUrl);
+            setDraft((prev) =>
+                prev
+                    ? {
+                          ...prev,
+                          cbasMatchUrl: result.matchUrl,
+                          cbasGames: result.games,
+                      }
+                    : prev
+            );
+            toast.success(
+                `Načteno ${result.games.length} zápasů z ČBaS a rozesláno do všech administrací`
+            );
+        } catch (err) {
+            console.error("Chyba při načítání z ČBaS:", err);
+            toast.error(
+                err instanceof Error ? err.message : "Nepodařilo se načíst zápasy z ČBaS"
+            );
+        } finally {
+            setCbasLoading(false);
+        }
+    };
+
+    const handleClearCbas = async () => {
+        try {
+            await updateDoc(doc(db, FIRESTORE_COLLECTIONS.MATCH, FIRESTORE_DOCS.GLOBAL), {
+                cbasMatchUrl: "",
+                cbasGames: [],
+            });
+            setCbasUrlInput("");
+            setDraft((prev) =>
+                prev
+                    ? {
+                          ...prev,
+                          cbasMatchUrl: "",
+                          cbasGames: [],
+                      }
+                    : prev
+            );
+            toast.success("Načtené zápasy z ČBaS byly vymazány");
+        } catch (err) {
+            console.error("Chyba při mazání ČBaS zápasů:", err);
+            toast.error("Nepodařilo se vymazat zápasy z ČBaS");
         }
     };
 
@@ -201,7 +264,103 @@ export default function AdminGlobal() {
             description="Nastavení turnaje, celkového skóre a přehled kurtů"
         >
             <div className="grid gap-6 lg:grid-cols-2">
-                <Card className="admin-card">
+                <div className="space-y-6">
+                    <Card className="admin-card">
+                        <CardHeader>
+                            <CardTitle className="admin-card-title">Zápasy z ČBaS</CardTitle>
+                            <CardDescription className="admin-card-desc">
+                                Zadejte URL utkání z czechbadminton.cz pro načtení hráčů do globální i lokálních administrací
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="cbasUrl" className="admin-label">
+                                    URL utkání (ČBaS)
+                                </Label>
+                                <div className="flex flex-col gap-2 sm:flex-row">
+                                    <Input
+                                        id="cbasUrl"
+                                        className="admin-input flex-1"
+                                        value={cbasUrlInput}
+                                        onChange={(e) => setCbasUrlInput(e.target.value)}
+                                        placeholder="https://www.czechbadminton.cz/match/..."
+                                        disabled={cbasLoading}
+                                    />
+                                    <Button
+                                        type="button"
+                                        onClick={handleLoadCbas}
+                                        disabled={cbasLoading}
+                                        className="min-h-[44px] shrink-0 gap-2 bg-brand-blue hover:bg-brand-blue/90"
+                                    >
+                                        {cbasLoading ? (
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                        ) : (
+                                            <Download className="h-4 w-4" />
+                                        )}
+                                        {cbasLoading ? "Načítám…" : "Načíst"}
+                                    </Button>
+                                </div>
+                            </div>
+
+                            {draft.cbasGames && draft.cbasGames.length > 0 && (
+                                <div className="space-y-2">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="admin-muted text-xs font-medium">
+                                            Načtené zápasy ({draft.cbasGames.length})
+                                        </span>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={handleClearCbas}
+                                            className="h-8 gap-1 px-2 text-xs text-red-300 hover:bg-red-500/10 hover:text-red-200"
+                                        >
+                                            <Trash2 className="h-3.5 w-3.5" />
+                                            Vymazat
+                                        </Button>
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        {draft.cbasGames.map((game: CbasGame) => (
+                                            <div
+                                                key={game.id}
+                                                className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs"
+                                            >
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span className="font-semibold text-white/90">
+                                                        #{game.gameNumber} · {game.discipline}
+                                                    </span>
+                                                    <Badge
+                                                        variant="secondary"
+                                                        className={
+                                                            game.gameMode === "singles"
+                                                                ? "border-0 bg-emerald-500/20 text-[10px] text-emerald-200"
+                                                                : "border-0 bg-sky-500/20 text-[10px] text-sky-200"
+                                                        }
+                                                    >
+                                                        {game.gameMode === "singles"
+                                                            ? "Dvouhra"
+                                                            : "Čtyřhra"}
+                                                    </Badge>
+                                                </div>
+                                                <div className="mt-1 grid grid-cols-1 gap-0.5 text-white/80 sm:grid-cols-2 sm:gap-2">
+                                                    <span className="truncate">
+                                                        <span className="text-sky-300">A:</span>{" "}
+                                                        {game.homeDisplayName || "—"}
+                                                    </span>
+                                                    <span className="truncate">
+                                                        <span className="text-red-300">B:</span>{" "}
+                                                        {game.awayDisplayName || "—"}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    <Card className="admin-card">
                     <CardHeader>
                         <CardTitle className="admin-card-title">Nastavení zápasu</CardTitle>
                         <CardDescription className="admin-card-desc">
@@ -333,7 +492,8 @@ export default function AdminGlobal() {
                             </Button>
                         </div>
                     </CardContent>
-                </Card>
+                    </Card>
+                </div>
 
                 <div className="space-y-4">
                     {courts.map((court) => (
@@ -387,6 +547,7 @@ export default function AdminGlobal() {
                 teamBName={tempOverride.teamBNameOverride}
                 onTeamAChange={(v) => setTempOverride((p) => ({ ...p, teamANameOverride: v }))}
                 onTeamBChange={(v) => setTempOverride((p) => ({ ...p, teamBNameOverride: v }))}
+                cbasGames={draft.cbasGames}
                 onSave={saveOverride}
             />
 

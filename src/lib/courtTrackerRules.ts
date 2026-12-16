@@ -1,4 +1,4 @@
-import type { CourtSide, CourtTrackerState, GameMode, OverrideNames, PlayerSlot } from "@/types";
+import type { CbasGame, CourtSide, CourtTrackerState, GameMode, OverrideNames, PlayerSlot } from "@/types";
 
 /**
  * Horizontal court view (umpire sideline). Each half has top/bottom service courts.
@@ -243,6 +243,45 @@ export function buildTrackerUpdatesFromOverrideNames(
     }
 
     return updates;
+}
+
+export function buildTrackerUpdatesFromCbasGame(
+    game: CbasGame,
+    tracker: Pick<CourtTrackerState, "teamASide">,
+    servingTeam: "A" | "B" = "A",
+    scoreA = 0,
+    scoreB = 0
+): Partial<CourtTrackerState> {
+    const [teamATop, teamABottom] = getTeamDoublesSlots("A", tracker.teamASide);
+    const [teamBTop, teamBBottom] = getTeamDoublesSlots("B", tracker.teamASide);
+
+    const serverSlot = firstSlotForTeam(
+        servingTeam,
+        tracker.teamASide,
+        game.gameMode,
+        scoreA,
+        scoreB
+    );
+
+    if (game.gameMode === "singles") {
+        return {
+            gameMode: "singles",
+            [teamATop]: game.homePlayers[0] ?? game.homeDisplayName ?? "",
+            [teamABottom]: "",
+            [teamBTop]: game.awayPlayers[0] ?? game.awayDisplayName ?? "",
+            [teamBBottom]: "",
+            serverSlot,
+        };
+    }
+
+    return {
+        gameMode: "doubles",
+        [teamATop]: game.homePlayers[0] ?? "",
+        [teamABottom]: game.homePlayers[1] ?? "",
+        [teamBTop]: game.awayPlayers[0] ?? "",
+        [teamBBottom]: game.awayPlayers[1] ?? "",
+        serverSlot,
+    };
 }
 
 export const SLOT_POSITIONS: Record<PlayerSlot, string> = {

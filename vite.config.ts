@@ -7,6 +7,13 @@ export default defineConfig({
     server: {
         host: "::",
         port: 8080,
+        proxy: {
+            "/api/cbas": {
+                target: "https://is.czechbadminton.cz",
+                changeOrigin: true,
+                rewrite: (p) => p.replace(/^\/api\/cbas/, "/api/public-zone/tournaments"),
+            },
+        },
     },
     plugins: [react()],
     resolve: {

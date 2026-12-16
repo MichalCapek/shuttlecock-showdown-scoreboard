@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+    buildTrackerUpdatesFromCbasGame,
     buildTrackerUpdatesFromOverrideNames,
     getServiceSlotForScore,
     parseDoublesPlayerNames,
@@ -198,5 +199,63 @@ describe("buildTrackerUpdatesFromOverrideNames", () => {
                 baseTracker
             )
         ).toBeNull();
+    });
+});
+
+describe("buildTrackerUpdatesFromCbasGame", () => {
+    it("configures singles mode and clears partner slots", () => {
+        expect(
+            buildTrackerUpdatesFromCbasGame(
+                {
+                    id: "g1",
+                    gameNumber: 1,
+                    discipline: "1. dvouhra mužů",
+                    gameMode: "singles",
+                    homePlayers: ["Shahbazi Mehran"],
+                    awayPlayers: ["Bruun Jepe"],
+                    homeDisplayName: "Shahbazi Mehran",
+                    awayDisplayName: "Bruun Jepe",
+                },
+                { teamASide: "left" },
+                "A",
+                0,
+                0
+            )
+        ).toEqual({
+            gameMode: "singles",
+            leftTop: "Shahbazi Mehran",
+            leftBottom: "",
+            rightTop: "Bruun Jepe",
+            rightBottom: "",
+            serverSlot: "leftBottom",
+        });
+    });
+
+    it("configures doubles mode and respects swapped team sides", () => {
+        expect(
+            buildTrackerUpdatesFromCbasGame(
+                {
+                    id: "g4",
+                    gameNumber: 4,
+                    discipline: "1. čtyřhra mužů",
+                    gameMode: "doubles",
+                    homePlayers: ["Horváth Csanad", "Kis-Kasza Miklós"],
+                    awayPlayers: ["Soby Hansen Jeppe", "Nebel Robert"],
+                    homeDisplayName: "Horváth Csanad, Kis-Kasza Miklós",
+                    awayDisplayName: "Soby Hansen Jeppe, Nebel Robert",
+                },
+                { teamASide: "right" },
+                "A",
+                0,
+                0
+            )
+        ).toEqual({
+            gameMode: "doubles",
+            rightTop: "Horváth Csanad",
+            rightBottom: "Kis-Kasza Miklós",
+            leftTop: "Soby Hansen Jeppe",
+            leftBottom: "Nebel Robert",
+            serverSlot: "rightTop",
+        });
     });
 });

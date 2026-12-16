@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -9,6 +10,8 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
+import type { CbasGame } from "@/types";
 
 interface TeamNameOverrideDialogProps {
     open: boolean;
@@ -21,6 +24,8 @@ interface TeamNameOverrideDialogProps {
     onTeamBChange: (value: string) => void;
     onSave: () => void;
     onClear?: () => void;
+    cbasGames?: CbasGame[];
+    onSelectCbasGame?: (game: CbasGame) => void;
 }
 
 export function TeamNameOverrideDialog({
@@ -34,16 +39,86 @@ export function TeamNameOverrideDialog({
     onTeamBChange,
     onSave,
     onClear,
+    cbasGames,
+    onSelectCbasGame,
 }: TeamNameOverrideDialogProps) {
+    const hasCbasGames = Boolean(cbasGames && cbasGames.length > 0);
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="admin-dialog max-h-[90dvh] overflow-y-auto sm:max-w-md">
+            <DialogContent className="admin-dialog max-h-[90dvh] overflow-y-auto sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle className="text-white">{title}</DialogTitle>
                     {description && <DialogDescription>{description}</DialogDescription>}
                 </DialogHeader>
 
                 <div className="space-y-4 py-2">
+                    {hasCbasGames && (
+                        <>
+                            <div className="space-y-2">
+                                <Label className="admin-label">
+                                    Načíst ze zápasů ČBaS (kliknutím vyberte)
+                                </Label>
+                                <div className="max-h-56 space-y-1.5 overflow-y-auto pr-1">
+                                    {cbasGames!.map((game) => {
+                                        const isSelected =
+                                            teamAName.trim() === game.homeDisplayName &&
+                                            teamBName.trim() === game.awayDisplayName &&
+                                            Boolean(game.homeDisplayName || game.awayDisplayName);
+                                        return (
+                                            <button
+                                                key={game.id}
+                                                type="button"
+                                                onClick={() => {
+                                                    if (onSelectCbasGame) {
+                                                        onSelectCbasGame(game);
+                                                    } else {
+                                                        onTeamAChange(game.homeDisplayName);
+                                                        onTeamBChange(game.awayDisplayName);
+                                                    }
+                                                }}
+                                                className={`w-full rounded-lg border px-3 py-2 text-left transition-colors ${
+                                                    isSelected
+                                                        ? "border-sky-400 bg-sky-500/20"
+                                                        : "border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/10"
+                                                }`}
+                                            >
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span className="text-xs font-semibold text-white/90">
+                                                        #{game.gameNumber} · {game.discipline}
+                                                    </span>
+                                                    <Badge
+                                                        variant="secondary"
+                                                        className={
+                                                            game.gameMode === "singles"
+                                                                ? "border-0 bg-emerald-500/20 text-[10px] text-emerald-200"
+                                                                : "border-0 bg-sky-500/20 text-[10px] text-sky-200"
+                                                        }
+                                                    >
+                                                        {game.gameMode === "singles"
+                                                            ? "Dvouhra"
+                                                            : "Čtyřhra"}
+                                                    </Badge>
+                                                </div>
+                                                <div className="mt-1 grid grid-cols-1 gap-0.5 text-xs text-white/80 sm:grid-cols-2 sm:gap-2">
+                                                    <span className="truncate">
+                                                        <span className="text-sky-300">A:</span>{" "}
+                                                        {game.homeDisplayName || "—"}
+                                                    </span>
+                                                    <span className="truncate">
+                                                        <span className="text-red-300">B:</span>{" "}
+                                                        {game.awayDisplayName || "—"}
+                                                    </span>
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                            <Separator className="admin-separator" />
+                        </>
+                    )}
+
                     <div className="space-y-2">
                         <Label htmlFor="override-team-a" className="admin-label">Tým A</Label>
                         <Input

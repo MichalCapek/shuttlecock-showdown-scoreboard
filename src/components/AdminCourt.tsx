@@ -26,8 +26,11 @@ import NotFound from "@/pages/NotFound";
 import { cn } from "@/lib/utils";
 import { isCourtId, getCourtLabel, type CourtId } from "@/lib/courts";
 import { resolveTeamName } from "@/lib/scoreboard";
-import { buildTrackerUpdatesFromOverrideNames } from "@/lib/courtTrackerRules";
-import type { PlayerSlot } from "@/types";
+import {
+    buildTrackerUpdatesFromCbasGame,
+    buildTrackerUpdatesFromOverrideNames,
+} from "@/lib/courtTrackerRules";
+import type { CbasGame, PlayerSlot } from "@/types";
 
 function ActionButton({
     onClick,
@@ -87,7 +90,23 @@ function AdminCourtContent({ courtId }: { courtId: CourtId }) {
         matchInfo ? resolveTeamName(team, matchInfo, overrideNames) : "";
 
     useEffect(() => {
-        const updates = buildTrackerUpdatesFromOverrideNames(overrideNames, tracker);
+        const matchedCbasGame = matchInfo?.cbasGames?.find(
+            (g) =>
+                (g.homeDisplayName || g.awayDisplayName) &&
+                g.homeDisplayName === overrideNames.teamANameOverride.trim() &&
+                g.awayDisplayName === overrideNames.teamBNameOverride.trim()
+        );
+
+        const servingTeam = score.server === "home" ? "A" : "B";
+        const updates = matchedCbasGame
+            ? buildTrackerUpdatesFromCbasGame(
+                  matchedCbasGame,
+                  tracker,
+                  servingTeam,
+                  score.teamA,
+                  score.teamB
+              )
+            : buildTrackerUpdatesFromOverrideNames(overrideNames, tracker);
         if (!updates) return;
 
         const changed = (Object.keys(updates) as (keyof typeof updates)[]).some(
@@ -313,6 +332,28 @@ function AdminCourtContent({ courtId }: { courtId: CourtId }) {
                 teamBName={formNames.teamBName}
                 onTeamAChange={(v) => setFormNames((p) => ({ ...p, teamAName: v }))}
                 onTeamBChange={(v) => setFormNames((p) => ({ ...p, teamBName: v }))}
+                cbasGames={matchInfo.cbasGames}
+                onSelectCbasGame={async (game: CbasGame) => {
+                    const ok = await saveOverrideNames(game.homeDisplayName, game.awayDisplayName);
+                    if (!ok) {
+                        toast.error("Nepodařilo se uložit jména");
+                        return;
+                    }
+                    const updates = buildTrackerUpdatesFromCbasGame(
+                        game,
+                        tracker,
+                        servingTeam,
+                        score.teamA,
+                        score.teamB
+                    );
+                    saveTracker(updates);
+                    setFormNames({
+                        teamAName: game.homeDisplayName,
+                        teamBName: game.awayDisplayName,
+                    });
+                    setShowNameDialog(false);
+                    toast.success(`Načten zápas #${game.gameNumber} – ${game.discipline}`);
+                }}
                 onSave={async () => {
                     const ok = await saveOverrideNames(formNames.teamAName, formNames.teamBName);
                     if (!ok) {

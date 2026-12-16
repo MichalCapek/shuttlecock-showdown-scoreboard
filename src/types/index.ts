@@ -23,10 +23,23 @@ export interface MatchInfo {
     awayLogo?: string;
 }
 
+export interface CbasGame {
+    id: string;
+    gameNumber: number;
+    discipline: string;
+    gameMode: GameMode;
+    homePlayers: string[];
+    awayPlayers: string[];
+    homeDisplayName: string;
+    awayDisplayName: string;
+}
+
 export interface MatchInfoWithOverallScore extends MatchInfo {
     overallScoreA: number;
     overallScoreB: number;
     dashboardVisibleCourts?: DashboardVisibleCourts;
+    cbasMatchUrl?: string;
+    cbasGames?: CbasGame[];
 }
 
 export interface OverrideNames {

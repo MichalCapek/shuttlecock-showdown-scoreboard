@@ -1,8 +1,37 @@
 import { parseDashboardVisibleCourts } from "@/lib/dashboardCourts";
-import type { CourtScore, MatchInfoWithOverallScore } from "@/types";
+import type { CbasGame, CourtScore, MatchInfoWithOverallScore } from "@/types";
+
+function parseCbasGamesDoc(value: unknown): CbasGame[] | undefined {
+    if (!Array.isArray(value)) return undefined;
+    const games: CbasGame[] = [];
+    for (const item of value) {
+        if (!item || typeof item !== "object") continue;
+        const g = item as Record<string, unknown>;
+        const homePlayers = Array.isArray(g.homePlayers)
+            ? g.homePlayers.filter((p): p is string => typeof p === "string")
+            : [];
+        const awayPlayers = Array.isArray(g.awayPlayers)
+            ? g.awayPlayers.filter((p): p is string => typeof p === "string")
+            : [];
+        games.push({
+            id: typeof g.id === "string" ? g.id : String(g.gameNumber ?? games.length + 1),
+            gameNumber: typeof g.gameNumber === "number" ? g.gameNumber : games.length + 1,
+            discipline: typeof g.discipline === "string" ? g.discipline : "",
+            gameMode: g.gameMode === "singles" ? "singles" : "doubles",
+            homePlayers,
+            awayPlayers,
+            homeDisplayName:
+                typeof g.homeDisplayName === "string" ? g.homeDisplayName : homePlayers.join(", "),
+            awayDisplayName:
+                typeof g.awayDisplayName === "string" ? g.awayDisplayName : awayPlayers.join(", "),
+        });
+    }
+    return games;
+}
 
 export function parseMatchDoc(data: Record<string, unknown>): MatchInfoWithOverallScore {
     const dashboardVisibleCourts = parseDashboardVisibleCourts(data.dashboardVisibleCourts);
+    const cbasGames = parseCbasGamesDoc(data.cbasGames);
 
     return {
         teamAName: (data.teamAName as string) ?? "Tým A",
@@ -13,6 +42,8 @@ export function parseMatchDoc(data: Record<string, unknown>): MatchInfoWithOvera
         overallScoreB: (data.overallScoreB as number) ?? 0,
         awayLogo: (data.awayLogo as string) ?? "",
         ...(dashboardVisibleCourts ? { dashboardVisibleCourts } : {}),
+        ...(typeof data.cbasMatchUrl === "string" ? { cbasMatchUrl: data.cbasMatchUrl } : {}),
+        ...(cbasGames ? { cbasGames } : {}),
     };
 }
 
