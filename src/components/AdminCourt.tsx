@@ -50,7 +50,7 @@ function ActionButton({
             variant={variant === "default" ? "default" : variant}
             onClick={onClick}
             className={cn(
-                "court-control-btn shrink-0 flex-col gap-0.5 px-1 text-[9px] font-medium leading-tight xs:text-[10px]",
+                "court-control-btn shrink-0 flex-col gap-0.5 px-1 text-[9px] font-medium leading-tight xs:text-[10px] md:flex-row md:gap-1.5 md:px-3 md:text-xs",
                 variant === "outline" && "admin-outline-btn",
                 className
             )}
@@ -235,23 +235,23 @@ function AdminCourtContent({ courtId }: { courtId: CourtId }) {
     };
 
     const actionBar = (
-        <div className="flex flex-nowrap items-stretch gap-1 overflow-x-auto pt-1.5 pb-[max(0.35rem,env(safe-area-inset-bottom))] xs:gap-1.5 lg:gap-2">
+        <div className="flex flex-nowrap items-stretch gap-1 overflow-x-auto pt-1.5 pb-[max(0.35rem,env(safe-area-inset-bottom))] xs:gap-1.5 md:gap-2">
             <ActionButton
                 onClick={swapSides}
                 icon={ArrowLeftRight}
                 label="Prohodit"
-                className="min-w-[3rem] shrink-0 xs:min-w-[3.25rem]"
+                className="min-w-[3rem] shrink-0 xs:min-w-[3.25rem] md:min-w-[6rem]"
             />
             <ActionButton
                 onClick={openNameDialog}
                 icon={Pencil}
                 label="Jména"
-                className="min-w-[3rem] shrink-0 xs:min-w-[3.25rem]"
+                className="min-w-[3rem] shrink-0 xs:min-w-[3.25rem] md:min-w-[5.5rem]"
             />
             <Button
                 type="button"
                 onClick={() => setConfirmAction("endSet")}
-                className="court-control-btn min-w-[6.75rem] shrink-0 flex-1 gap-1 bg-brand-blue px-2 text-xs font-semibold hover:bg-brand-blue/90 xs:text-sm"
+                className="court-control-btn min-w-[6.75rem] shrink-0 flex-1 gap-1.5 bg-brand-blue px-2 text-xs font-semibold hover:bg-brand-blue/90 xs:text-sm"
                 aria-label="Konec setu"
             >
                 <Flag className="h-4 w-4 shrink-0" aria-hidden />
@@ -261,7 +261,7 @@ function AdminCourtContent({ courtId }: { courtId: CourtId }) {
                 type="button"
                 variant="destructive"
                 onClick={() => setConfirmAction("reset")}
-                className="court-control-btn min-w-[3rem] shrink-0 flex-col gap-0.5 px-1 text-[9px] font-medium leading-tight xs:min-w-[3.25rem] xs:text-[10px]"
+                className="court-control-btn min-w-[3rem] shrink-0 flex-col gap-0.5 px-1 text-[9px] font-medium leading-tight xs:min-w-[3.25rem] xs:text-[10px] md:min-w-[5.5rem] md:flex-row md:gap-1.5 md:px-3 md:text-xs"
             >
                 <Trash2 className="h-4 w-4 shrink-0" />
                 Reset
@@ -276,8 +276,8 @@ function AdminCourtContent({ courtId }: { courtId: CourtId }) {
                 setsA={score.setsA}
                 setsB={score.setsB}
                 tracker={
-                    <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-x-6 lg:px-6 xl:grid-cols-[minmax(0,3fr)_minmax(18rem,1fr)] xl:gap-x-8 xl:px-8">
-                        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+                    <div className="court-control-grid">
+                        <div className="court-control-main">
                             <CourtTrackerPanel
                                 tracker={tracker}
                                 scoreServer={score.server}
@@ -292,26 +292,24 @@ function AdminCourtContent({ courtId }: { courtId: CourtId }) {
                                 onSyncServerPosition={syncServerPosition}
                                 onToggleServer={handleToggleServer}
                             />
-                        </div>
-                        <div className="mx-2 mt-3 shrink-0 border-t border-white/10 pt-2 xs:mx-3 lg:col-start-1 lg:row-start-2 lg:mx-0">
-                            <div className="flex w-full justify-center gap-2 xs:gap-3 lg:mx-auto lg:max-w-2xl lg:gap-4">
-                                {isHomeOnLeft ? (
-                                    <>
-                                        <TeamBox {...teamAProps} />
-                                        <TeamBox {...teamBProps} />
-                                    </>
-                                ) : (
-                                    <>
-                                        <TeamBox {...teamBProps} />
-                                        <TeamBox {...teamAProps} />
-                                    </>
-                                )}
+                            <div className="court-control-scores mx-2 mt-3 shrink-0 border-t border-white/10 pt-2 xs:mx-3 md:mx-0">
+                                <div className="mx-auto flex w-full max-w-3xl justify-center gap-2 xs:gap-3 md:gap-4">
+                                    {isHomeOnLeft ? (
+                                        <>
+                                            <TeamBox {...teamAProps} />
+                                            <TeamBox {...teamBProps} />
+                                        </>
+                                    ) : (
+                                        <>
+                                            <TeamBox {...teamBProps} />
+                                            <TeamBox {...teamAProps} />
+                                        </>
+                                    )}
+                                </div>
                             </div>
                         </div>
-                        <div className="min-w-0 lg:col-start-2 lg:row-start-1">
+                        <div className="court-control-aside">
                             <CourtTimerPanel />
-                        </div>
-                        <div className="min-w-0 lg:col-start-2 lg:row-start-2">
                             <PastSetsMiniBar
                                 teamAName={getTeamName("A")}
                                 teamBName={getTeamName("B")}

@@ -1025,6 +1025,64 @@ body.stream-overlay {
   background: transparent;
 }
 
+.court-control-body {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 0%;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.court-control-grid {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.court-control-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.court-control-aside {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.court-tracker-panel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.court-stage-wrap {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.court-stage {
+  aspect-ratio: 134 / 61;
+  width: 100%;
+  max-height: 6.5rem;
+}
+
+@media (min-width: 380px) {
+  .court-stage {
+    max-height: 7rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .court-stage {
+    max-height: 8.5rem;
+  }
+}
+
 .court-control-actions {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   background: #001428;
@@ -1037,12 +1095,184 @@ body.stream-overlay {
   padding-bottom: 0 !important;
 }
 
+.court-control .court-control-score-btn {
+  min-height: 2.25rem !important;
+  height: 2.25rem !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
 .court-control .court-control-nav-btn {
   min-height: 2.25rem !important;
   height: 2.25rem !important;
   min-width: 2.25rem;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
+}
+
+/* Tablet portrait (768px–1023px, portrait): comfortable single-column width & touch targets */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+  .court-control-inner {
+    max-width: 44rem;
+  }
+
+  .court-control-grid {
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .court-control-main,
+  .court-control-aside {
+    gap: 0.75rem;
+  }
+
+  .court-stage {
+    max-height: min(26dvh, 16rem);
+  }
+
+  .court-control .court-control-btn {
+    min-height: 2.5rem !important;
+    height: 2.5rem !important;
+  }
+
+  .court-control .court-control-score-btn {
+    min-height: 4rem !important;
+    height: 4rem !important;
+  }
+}
+
+/* Any tablet in landscape (>=768px landscape) or large screens (>=1024px):
+   2-column viewport-locked umpire layout; balanced court with pinned controls + compact score cards with big +/- buttons */
+@media (min-width: 768px) and (orientation: landscape), (min-width: 1024px) {
+  .court-control-inner {
+    max-width: none;
+  }
+
+  .court-control-body {
+    overflow: hidden;
+  }
+
+  .court-control-grid {
+    display: grid;
+    height: 100%;
+    min-height: 0;
+    flex: 1 1 0%;
+    grid-template-columns: minmax(0, 1.85fr) minmax(15.5rem, 1fr);
+    gap: 0.75rem 1rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .court-control-main {
+    height: 100%;
+    min-height: 0;
+    gap: 0.625rem;
+  }
+
+  .court-control-aside {
+    height: 100%;
+    min-height: 0;
+    gap: 0.75rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .court-tracker-panel {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 0%;
+    flex-direction: column;
+  }
+
+  .court-stage-wrap {
+    container-type: size;
+    min-height: 6rem;
+    flex: 1 1 0%;
+    width: 100%;
+    align-items: flex-end;
+  }
+
+  .court-stage {
+    max-height: 100%;
+    max-width: 100%;
+    width: min(100cqi, calc(100cqh * 134 / 61));
+    height: min(100cqh, calc(100cqi * 61 / 134));
+  }
+
+  .court-control-scores {
+    flex: 0 0 auto;
+    margin: 0 !important;
+    border-top-width: 1px;
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.125rem;
+  }
+
+  .court-control .court-control-btn {
+    min-height: 2.35rem !important;
+    height: 2.35rem !important;
+  }
+
+  .court-control .court-control-score-btn {
+    min-height: 3.75rem !important;
+    height: 3.75rem !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .court-control-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(17.5rem, 1fr);
+    gap: 0.75rem 1.25rem;
+    padding: 0.625rem 1.5rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .court-control-grid {
+    grid-template-columns: minmax(0, 2.3fr) minmax(19rem, 1fr);
+    gap: 1rem 1.75rem;
+    padding: 0.75rem 2rem;
+  }
+}
+
+/* Generous touch targets on taller landscape tablets (e.g. iPad 1024x768, 1280x800, iPad Pro) */
+@media (min-width: 768px) and (min-height: 660px) {
+  .court-control .court-control-btn {
+    min-height: 2.5rem !important;
+    height: 2.5rem !important;
+  }
+
+  .court-control .court-control-score-btn {
+    min-height: 4.25rem !important;
+    height: 4.25rem !important;
+  }
+}
+
+/* Compact landscape tablets (e.g. 7"-8" tablets at 800x480 / 960x540 / 1024x600) */
+@media (min-width: 768px) and (orientation: landscape) and (max-height: 560px) {
+  .court-control-grid {
+    gap: 0.4rem 0.75rem;
+    padding: 0.35rem 0.75rem;
+  }
+
+  .court-control-main {
+    gap: 0.35rem;
+  }
+
+  .court-control .court-control-btn {
+    min-height: 2rem !important;
+    height: 2rem !important;
+  }
+
+  .court-control .court-control-score-btn {
+    min-height: 3rem !important;
+    height: 3rem !important;
+  }
+}
+
+/* Ultra-short viewport fallback (e.g. split screen or virtual keyboard open) */
+@media (max-height: 460px) {
+  .court-control-body {
+    overflow-y: auto;
+  }
 }
 
 .admin-set-past {

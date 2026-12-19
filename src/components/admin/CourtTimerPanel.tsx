@@ -20,7 +20,7 @@ export function CourtTimerPanel() {
     const isInterval = mode === "interval";
 
     return (
-        <div className="mx-2 mb-1.5 mt-3 shrink-0 border-t border-white/10 pt-2 xs:mx-3 sm:mt-4 lg:mx-0 lg:mt-0 lg:border-t-0 lg:pt-0">
+        <div className="mx-2 mb-1.5 mt-3 shrink-0 border-t border-white/10 pt-2 xs:mx-3 sm:mt-4 md:mx-0 md:mb-0 md:mt-0 md:border-t-0 md:pt-0">
             <div className="mb-1 flex items-center justify-between gap-1">
                 <span className="admin-section-label">Časovač</span>
                 <div className="flex items-center gap-0.5">
@@ -29,13 +29,13 @@ export function CourtTimerPanel() {
                         size="sm"
                         onClick={() => switchMode("interval")}
                         className={cn(
-                            "court-control-btn gap-0.5 px-1.5 text-[9px] xs:text-[10px]",
+                            "court-control-btn gap-0.5 px-1.5 text-[9px] xs:text-[10px] md:px-2 md:text-xs",
                             isInterval
                                 ? "bg-brand-blue hover:bg-brand-blue/90"
                                 : "admin-outline-btn"
                         )}
                     >
-                        <Timer className="h-2.5 w-2.5" />
+                        <Timer className="h-2.5 w-2.5 md:h-3 md:w-3" />
                         Odpočet
                     </Button>
                     <Button
@@ -43,19 +43,19 @@ export function CourtTimerPanel() {
                         size="sm"
                         onClick={() => switchMode("injury")}
                         className={cn(
-                            "court-control-btn gap-0.5 px-1.5 text-[9px] xs:text-[10px]",
+                            "court-control-btn gap-0.5 px-1.5 text-[9px] xs:text-[10px] md:px-2 md:text-xs",
                             !isInterval
                                 ? "bg-brand-blue hover:bg-brand-blue/90"
                                 : "admin-outline-btn"
                         )}
                     >
-                        <Clock className="h-2.5 w-2.5" />
+                        <Clock className="h-2.5 w-2.5 md:h-3 md:w-3" />
                         Stopky
                     </Button>
                 </div>
             </div>
 
-            <div className="admin-panel-inset px-2 py-1">
+            <div className="admin-panel-inset px-2 py-1.5 md:p-2">
                 <div className="flex items-center gap-1.5">
                     <div
                         className={cn(

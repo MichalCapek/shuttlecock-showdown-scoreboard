@@ -4,13 +4,18 @@ import NotFound from "@/pages/NotFound";
 import { useCourtViewData } from "@/hooks/useCourtViewData";
 import { isCourtId, type CourtId, getCourtAccent } from "@/lib/courts";
 import { getSetHistory } from "@/lib/scoreboard";
-import { resolveDisplayBackground, resolveShowOverallScore } from "@/lib/streamSettings";
+import {
+    resolveDisplayBackground,
+    resolveShowOverallScore,
+    resolveUseOverrideNames,
+} from "@/lib/streamSettings";
 import { StreamScoreRow } from "@/components/StreamScoreGrid";
 
 function StreamOverlayContent({ courtId }: { courtId: CourtId }) {
     const [searchParams] = useSearchParams();
     const { score, matchInfo, teamAName, teamBName, isReady } = useCourtViewData(courtId);
     const showOverallScore = resolveShowOverallScore(searchParams.get("showOverallScore"));
+    const useOverrideNames = resolveUseOverrideNames(searchParams.get("useOverrideNames"));
     const background = resolveDisplayBackground(searchParams.get("background"), "transparent");
 
     const [prevScores, setPrevScores] = useState<{ teamA: number[]; teamB: number[] }>({
@@ -41,8 +46,10 @@ function StreamOverlayContent({ courtId }: { courtId: CourtId }) {
     }
 
     const accent = getCourtAccent(courtId);
+    const displayTeamAName = useOverrideNames ? teamAName : matchInfo.teamAName;
+    const displayTeamBName = useOverrideNames ? teamBName : matchInfo.teamBName;
     const totalSets = getSetHistory(score);
-    const maxTeamNameLength = Math.max(teamAName.length, teamBName.length);
+    const maxTeamNameLength = Math.max(displayTeamAName.length, displayTeamBName.length);
     const nameColumnWidth = Math.max(160, maxTeamNameLength * 9);
     const setScoresA = totalSets.map((s) => s.teamA);
     const setScoresB = totalSets.map((s) => s.teamB);
@@ -61,7 +68,7 @@ function StreamOverlayContent({ courtId }: { courtId: CourtId }) {
                         }}
                     >
                         <StreamScoreRow
-                            name={teamAName}
+                            name={displayTeamAName}
                             scores={setScoresA}
                             isServing={score.server === "home"}
                             prevScores={prevScores.teamA}
@@ -69,7 +76,7 @@ function StreamOverlayContent({ courtId }: { courtId: CourtId }) {
                             accent={accent}
                         />
                         <StreamScoreRow
-                            name={teamBName}
+                            name={displayTeamBName}
                             scores={setScoresB}
                             isServing={score.server === "away"}
                             prevScores={prevScores.teamB}

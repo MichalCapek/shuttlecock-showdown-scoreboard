@@ -1,4 +1,7 @@
-import type { DashboardVisibleCourts } from "@/lib/dashboardCourts";
+import type {
+    DashboardUseOverrideNames,
+    DashboardVisibleCourts,
+} from "@/lib/dashboardCourts";
 
 export interface CourtScore {
     teamA: number;
@@ -45,6 +48,7 @@ export interface MatchInfoWithOverallScore extends MatchInfo {
     overallScoreA: number;
     overallScoreB: number;
     dashboardVisibleCourts?: DashboardVisibleCourts;
+    dashboardUseOverrideNames?: DashboardUseOverrideNames;
     cbasMatchUrl?: string;
     cbasGames?: CbasGame[];
 }

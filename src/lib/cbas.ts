@@ -112,6 +112,63 @@ export function parseCbasGames(rawGames: CbasApiGame[]): CbasGame[] {
         });
 }
 
+function normalizePlayerCell(cell: string): string[] {
+    return cell
+        .split(",")
+        .map((part) => part.trim().replace(/\s+/g, " "))
+        .filter(Boolean);
+}
+
+/**
+ * Parses a match table copied from https://www.czechbadminton.cz/match/<id>
+ * (supports tab-separated browser copy-paste and pipe-separated tables).
+ */
+export function parseCbasPastedTable(rawText: string): CbasGame[] {
+    const lines = rawText
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+    const games: CbasGame[] = [];
+
+    for (const line of lines) {
+        let cols: string[];
+        if (line.includes("\t")) {
+            cols = line.split("\t").map((c) => c.trim());
+        } else if (line.includes("|")) {
+            cols = line
+                .replace(/^\|/, "")
+                .replace(/\|$/, "")
+                .split("|")
+                .map((c) => c.trim());
+        } else {
+            continue;
+        }
+
+        if (cols.length < 4) continue;
+        const gameNumber = Number.parseInt(cols[0], 10);
+        if (!Number.isFinite(gameNumber) || gameNumber <= 0) continue;
+
+        const discipline = cols[1] || `Zápas ${gameNumber}`;
+        const homePlayers = normalizePlayerCell(cols[2]);
+        const awayPlayers = normalizePlayerCell(cols[3]);
+        const gameMode = inferCbasGameMode(discipline, homePlayers, awayPlayers);
+
+        games.push({
+            id: `pasted-${gameNumber}`,
+            gameNumber,
+            discipline,
+            gameMode,
+            homePlayers,
+            awayPlayers,
+            homeDisplayName: homePlayers.join(", "),
+            awayDisplayName: awayPlayers.join(", "),
+        });
+    }
+
+    return games.sort((a, b) => a.gameNumber - b.gameNumber);
+}
+
 function buildCandidateUrls(apiPath: string): string[] {
     const directUrl = `${CBAS_API_BASE}${apiPath}`;
     const customProxy = (import.meta.env?.VITE_CBAS_PROXY_URL as string | undefined)?.trim();
@@ -121,13 +178,10 @@ function buildCandidateUrls(apiPath: string): string[] {
         candidates.push(`${customProxy.replace(/\/$/, "")}${apiPath}`);
     }
 
-    // Works in Vite dev server via vite.config.ts proxy and if a backend proxy is configured
+    // Same-origin proxy: handled by Vite dev server locally and Firebase Cloud Function (cbasProxy) in production
     candidates.push(`/api/cbas${apiPath}`);
-    // Direct call (in case CORS is permitted)
+    // Direct fallback (in case ČBaS enables CORS in the future)
     candidates.push(directUrl);
-    // Public CORS proxy fallbacks for static Firebase Hosting deployments
-    candidates.push(`https://corsproxy.io/?url=${encodeURIComponent(directUrl)}`);
-    candidates.push(`https://api.allorigins.win/raw?url=${encodeURIComponent(directUrl)}`);
 
     return candidates;
 }
@@ -147,7 +201,7 @@ async function fetchJsonWithFallback<T>(apiPath: string): Promise<T> {
             }
             const contentType = res.headers.get("content-type") || "";
             if (!contentType.includes("application/json")) {
-                // Static hosting SPA rewrites return text/html for /api/cbas/*
+                // Static hosting SPA rewrites return text/html if the Cloud Function isn't deployed yet
                 const text = await res.text();
                 try {
                     return JSON.parse(text) as T;
@@ -162,9 +216,11 @@ async function fetchJsonWithFallback<T>(apiPath: string): Promise<T> {
         }
     }
 
-    throw lastError instanceof Error
-        ? lastError
-        : new Error("Nepodařilo se načíst data z ČBaS");
+    throw new Error(
+        lastError instanceof Error
+            ? `Nepodařilo se načíst data z ČBaS (${lastError.message}). Můžete použít ruční vložení tabulky níže.`
+            : "Nepodařilo se načíst data z ČBaS. Můžete použít ruční vložení tabulky níže."
+    );
 }
 
 export async function fetchCbasMatch(urlOrId: string): Promise<CbasMatchLoadResult> {

@@ -23,9 +23,9 @@ export function PastSetsMiniBar({
     }));
 
     return (
-        <div className="mx-2 mb-1.5 mt-3 shrink-0 border-t border-white/10 pt-2 xs:mx-3 sm:mt-4 lg:mx-0 lg:mt-3">
+        <div className="mx-2 mb-1.5 mt-3 shrink-0 border-t border-white/10 pt-2 xs:mx-3 sm:mt-4 md:mx-0 md:mb-0 md:mt-0">
             <span className="admin-section-label mb-1 block">Přehled setů</span>
-            <table className="w-full border-collapse text-[10px]">
+            <table className="w-full border-collapse text-[10px] md:text-xs">
                     <thead>
                         <tr>
                             <th className="w-[38%] pb-1 pr-1 text-left font-medium text-white/45" />

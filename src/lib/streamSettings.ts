@@ -1,13 +1,21 @@
 export type DisplayBackground = "white" | "transparent";
 
-export function resolveShowOverallScore(param: string | null): boolean {
-    if (param === null) return true;
+function resolveBooleanParam(param: string | null, defaultValue: boolean): boolean {
+    if (param === null) return defaultValue;
 
     const normalized = param.toLowerCase();
     if (["0", "false", "no", "off"].includes(normalized)) return false;
     if (["1", "true", "yes", "on"].includes(normalized)) return true;
 
-    return true;
+    return defaultValue;
+}
+
+export function resolveShowOverallScore(param: string | null): boolean {
+    return resolveBooleanParam(param, true);
+}
+
+export function resolveUseOverrideNames(param: string | null): boolean {
+    return resolveBooleanParam(param, true);
 }
 
 export function resolveDisplayBackground(

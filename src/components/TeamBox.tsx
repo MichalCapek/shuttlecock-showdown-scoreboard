@@ -48,50 +48,50 @@ export const TeamBox = ({
         return (
             <div
                 className={cn(
-                    "flex min-w-0 flex-1 flex-col rounded-xl border-2 p-1 xs:max-w-[11.5rem] sm:max-w-[12.5rem] lg:min-w-[12rem] lg:max-w-[14rem]",
+                    "flex min-w-0 flex-1 flex-col rounded-xl border-2 p-1.5 xs:max-w-[12rem] sm:max-w-[13.5rem] md:max-w-[22rem] md:p-2",
                     darkSurface ? darkAccent : lightAccent,
                     isServer && "ring-2 ring-amber-400/70 ring-offset-1 ring-offset-[#001428]"
                 )}
             >
                 <div className="shrink-0">
-                    <p className="min-h-[2.4em] break-words text-[11px] font-semibold leading-tight xs:text-xs">
+                    <p className="min-h-[2.2em] break-words text-[11px] font-semibold leading-tight xs:text-xs md:min-h-[1.3em] md:text-sm">
                         {displayName}
                     </p>
                     <div className="flex flex-wrap items-center gap-1">
                         {setsWon !== undefined && (
-                            <span className={cn("text-[10px]", darkSurface ? "admin-team-meta" : "text-muted-foreground")}>
+                            <span className={cn("text-[10px] md:text-xs", darkSurface ? "admin-team-meta" : "text-muted-foreground")}>
                                 {setsWon} {setsWon === 1 ? "set" : "sety"}
                             </span>
                         )}
                         {isServer && (
-                            <span className={cn("text-[10px] font-semibold", darkSurface ? "admin-team-serve" : "text-amber-600")}>
+                            <span className={cn("text-[10px] font-semibold md:text-xs", darkSurface ? "admin-team-serve" : "text-amber-600")}>
                                 • Podává
                             </span>
                         )}
                     </div>
                 </div>
 
-                <div className="flex items-center justify-center py-0.5">
-                    <span className="text-[clamp(2rem,10vw,3rem)] font-bold tabular-nums leading-none sm:text-5xl">
+                <div className="flex items-center justify-center py-0.5 md:py-1">
+                    <span className="text-[clamp(1.75rem,8vw,2.75rem)] font-bold tabular-nums leading-none md:text-[clamp(2rem,6dvh,3.25rem)]">
                         {scoreValue}
                     </span>
                 </div>
 
-                <div className="grid shrink-0 grid-cols-2 gap-1">
+                <div className="grid shrink-0 grid-cols-2 gap-1.5 md:gap-2">
                     <Button
                         onClick={onDecrement}
                         variant="outline"
-                        className={cn("court-control-btn", darkSurface && "admin-outline-btn border-white/25")}
+                        className={cn("court-control-score-btn", darkSurface && "admin-outline-btn border-white/25")}
                         aria-label="Snížit skóre"
                     >
-                        <Minus className="h-4 w-4" />
+                        <Minus className="h-4 w-4 md:h-7 md:w-7" />
                     </Button>
                     <Button
                         onClick={onIncrement}
-                        className={cn("court-control-btn", incrementStyles)}
+                        className={cn("court-control-score-btn", incrementStyles)}
                         aria-label="Zvýšit skóre"
                     >
-                        <Plus className="h-4 w-4" />
+                        <Plus className="h-4 w-4 md:h-7 md:w-7" />
                     </Button>
                 </div>
             </div>

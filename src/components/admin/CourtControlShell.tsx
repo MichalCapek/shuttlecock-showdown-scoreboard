@@ -69,11 +69,11 @@ export function CourtControlShell({
         exact ? location.pathname === href : location.pathname === href;
 
     return (
-        <div className="court-control court-control-shell min-h-dvh pt-[env(safe-area-inset-top)]">
-            <div className="court-control-inner mx-auto flex h-dvh max-h-dvh w-full flex-col overflow-hidden md:max-w-md lg:max-w-none">
+        <div className="court-control court-control-shell h-dvh max-h-dvh overflow-hidden pt-[env(safe-area-inset-top)]">
+            <div className="court-control-inner mx-auto flex h-full w-full flex-col overflow-hidden">
                 <div className="admin-accent-rail shrink-0" />
 
-                <header className="admin-header flex shrink-0 items-center justify-between gap-1 px-2 py-1 xs:gap-2 sm:px-3 lg:px-6 xl:px-8">
+                <header className="admin-header flex shrink-0 items-center justify-between gap-1 px-2 py-1 xs:gap-2 sm:px-3 md:px-4 lg:px-6 xl:px-8">
                     <div className="flex min-w-0 items-center gap-1.5 xs:gap-2">
                         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-blue to-brand-red p-1 shadow-lg">
                             <img src={shuttlecock} alt="" className="h-full w-full object-contain brightness-0 invert" />
@@ -102,17 +102,16 @@ export function CourtControlShell({
                     </nav>
                 </header>
 
-                {tracker}
+                <div className="court-control-body">
+                    {tracker}
+                    {children && (
+                        <div className="flex min-h-0 flex-1 flex-col justify-end px-2 pb-2 sm:px-3">
+                            {children}
+                        </div>
+                    )}
+                </div>
 
-                {children ? (
-                    <div className="flex min-h-0 flex-1 flex-col justify-end px-2 pb-2 sm:px-3">
-                        {children}
-                    </div>
-                ) : (
-                    <div className="min-h-0 flex-1" />
-                )}
-
-                <div className="court-control-actions shrink-0 px-2 lg:px-6 xl:px-8">
+                <div className="court-control-actions shrink-0 px-2 sm:px-3 md:px-4 lg:px-6 xl:px-8">
                     {actionBar}
                 </div>
             </div>

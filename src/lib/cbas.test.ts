@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { extractCbasMatchId, inferCbasGameMode, parseCbasGames } from "./cbas";
+import {
+    extractCbasMatchId,
+    inferCbasGameMode,
+    parseCbasGames,
+    parseCbasPastedTable,
+} from "./cbas";
 
 describe("extractCbasMatchId", () => {
     it("extracts match ID from full czechbadminton.cz URL", () => {
@@ -92,6 +97,39 @@ describe("parseCbasGames", () => {
                 awayPlayers: ["Soby Hansen Jeppe", "Nebel Robert"],
                 homeDisplayName: "Horváth Csanad, Kis-Kasza Miklós",
                 awayDisplayName: "Soby Hansen Jeppe, Nebel Robert",
+            },
+        ]);
+    });
+});
+
+describe("parseCbasPastedTable", () => {
+    it("parses tab-separated table copied from czechbadminton.cz", () => {
+        const pasted = [
+            "Zápas č.\tDisciplína\tDomácí tým\tHostující tým\tVýsledek\tStav setů\tStav zápasu",
+            "1\t1. dvouhra mužů\tShahbazi Mehran\tBruun Jepe\t3:0\t11:6, 11:6, 11:9\tSchváleno",
+            "7\tsmíšená čtyřhra\tSlosiariková Sofia , Salutt David\tVitman Andjela, Lundsgaard Calvin\t0:3\t6:11, 5:11, 3:11\tSchváleno",
+        ].join("\n");
+
+        expect(parseCbasPastedTable(pasted)).toEqual([
+            {
+                id: "pasted-1",
+                gameNumber: 1,
+                discipline: "1. dvouhra mužů",
+                gameMode: "singles",
+                homePlayers: ["Shahbazi Mehran"],
+                awayPlayers: ["Bruun Jepe"],
+                homeDisplayName: "Shahbazi Mehran",
+                awayDisplayName: "Bruun Jepe",
+            },
+            {
+                id: "pasted-7",
+                gameNumber: 7,
+                discipline: "smíšená čtyřhra",
+                gameMode: "doubles",
+                homePlayers: ["Slosiariková Sofia", "Salutt David"],
+                awayPlayers: ["Vitman Andjela", "Lundsgaard Calvin"],
+                homeDisplayName: "Slosiariková Sofia, Salutt David",
+                awayDisplayName: "Vitman Andjela, Lundsgaard Calvin",
             },
         ]);
     });
