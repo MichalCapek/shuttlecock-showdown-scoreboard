@@ -6,9 +6,10 @@ Real-time badminton scoreboard for BK Benátky tournaments. Displays live scores
 
 - **Main scoreboard** (`/`) — multi-court layout with match title, overall team scores, per-court set/score display (with per-court name overrides), and sponsor area
 - **Per-court admin** (`/admin/:courtId`) — password-protected controls for scoring, server tracking, player positions (singles/doubles), match timer, and per-court team name overrides
-- **Global admin** (`/admin`) — manage match metadata (title, round, team names, logos), overall scores, and court summaries
+- **Global admin** (`/admin`) — manage match metadata (title, round, team names, logos), partner/sponsor logos from local `assets/` files, overall scores, and court summaries
 - **All courts view** (`/allCourts`) — compact stacked scoreboard of all 5 courts for a full-HD monitor
 - **Stream overlay** (`/stream/:courtId`) — transparent overlay for OBS; uses per-court name overrides when set; overall match score can be hidden via `?showOverallScore=0`
+- **Sponsor stream overlay** (`/stream/sponsors`) — separate OBS browser source that rotates enabled partner logos from `/admin` (independent from the score overlay)
 - **Perimeter display** (`/perimeter/:courtId`) — compact white strip for 192px-tall perimeter screens; same score layout as stream overlay
 - **Single court view** (`/court/:courtId`) — full-screen display for one court
 
@@ -138,6 +139,23 @@ Control the overall match score footer on the stream overlay with a query parame
 
 The same `showOverallScore` query parameter works on `/perimeter/:courtId`.
 
+## Sponsor stream overlay
+
+Dedicated browser source for rotating partner logos (not combined with the per-court score overlay):
+
+- `/stream/sponsors` — shows one enabled sponsor logo at a time with a fade transition (transparent background by default)
+- Enabled logos and labels are configured in **Globální administrace** → **Partneři / sponzoři** and stored on the global `match/global` Firestore document. The same enabled set drives the sponsor footer on `/` and `/dashboard/v1`.
+
+Query parameters (same style as the score stream overlay):
+
+- `background` — `transparent` (default) or `white`
+- `rotationMs` — rotation interval in milliseconds (default `3000`, minimum `500`, maximum `120000`)
+
+Examples:
+
+- `/stream/sponsors?background=transparent`
+- `/stream/sponsors?rotationMs=5000`
+
 Control the page background with the `background` query parameter:
 
 - `/perimeter/court1?background=transparent` — transparent background (default for `/stream/:courtId`)
@@ -166,6 +184,7 @@ src/
 | `/allCourts` | Compact stacked view of all courts (1080p) |
 | `/admin` | Global match administration |
 | `/admin/:courtId` | Per-court scoring and controls |
+| `/stream/sponsors` | Rotating sponsor logos for OBS |
 | `/stream/:courtId` | Transparent stream overlay |
 | `/perimeter/:courtId` | Perimeter strip display (192px, white) |
 | `/court/:courtId` | Single-court full-screen display |

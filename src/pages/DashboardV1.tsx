@@ -3,7 +3,7 @@ import { buildCourtData, resolveTeamName } from "@/lib/scoreboard";
 import CourtDisplay from "@/components/dashboard/v1/CourtDisplay";
 import OverallMatch from "@/components/dashboard/v1/OverallMatch";
 import OverallScore from "@/components/dashboard/v1/OverallScore";
-import SponsorArea from "@/components/dashboard/v1/SponsorArea";
+import SponsorArea from "@/components/SponsorArea";
 import { LoadingScreen } from "@/components/dashboard/v1/LoadingScreen";
 import { ScoreboardShell } from "@/components/dashboard/v1/ScoreboardShell";
 
@@ -44,7 +44,7 @@ const DashboardV1 = () => {
                 />
             }
             courts={courtDisplays}
-            footer={<SponsorArea />}
+            footer={<SponsorArea variant="dashboard" />}
         />
     );
 };

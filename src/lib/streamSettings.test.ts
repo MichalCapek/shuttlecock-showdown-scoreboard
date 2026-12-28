@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { resolveDisplayBackground, resolveShowOverallScore } from "./streamSettings";
+import {
+    resolveDisplayBackground,
+    resolveShowOverallScore,
+    resolveSponsorRotationMs,
+} from "./streamSettings";
 
 describe("resolveShowOverallScore", () => {
     it("shows overall score by default", () => {
@@ -45,5 +49,19 @@ describe("resolveDisplayBackground", () => {
 
     it("falls back to default for invalid values", () => {
         expect(resolveDisplayBackground("maybe", "white")).toBe("white");
+    });
+});
+
+describe("resolveSponsorRotationMs", () => {
+    it("uses default when param is absent", () => {
+        expect(resolveSponsorRotationMs(null)).toBe(3000);
+        expect(resolveSponsorRotationMs(null, 5000)).toBe(5000);
+    });
+
+    it("parses milliseconds with bounds", () => {
+        expect(resolveSponsorRotationMs("8000")).toBe(8000);
+        expect(resolveSponsorRotationMs("100")).toBe(500);
+        expect(resolveSponsorRotationMs("999999")).toBe(120_000);
+        expect(resolveSponsorRotationMs("not-a-number")).toBe(3000);
     });
 });

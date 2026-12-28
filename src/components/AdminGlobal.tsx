@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { doc, updateDoc } from "firebase/firestore";
-import { Save, RotateCcw, Download, Trash2, Loader2 } from "lucide-react";
+import { Save, RotateCcw, Download, Trash2, Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { db } from "@/lib/firebase";
 import { useAllCourtsBundle } from "@/hooks/useAllCourtsBundle";
@@ -18,7 +18,7 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import type { CbasGame, MatchInfoWithOverallScore } from "@/types";
+import type { CbasGame, MatchInfoWithOverallScore, SponsorEntry } from "@/types";
 import type { CourtId } from "@/lib/courts";
 import { getCourtLabel } from "@/lib/courts";
 import { FIRESTORE_COLLECTIONS, FIRESTORE_DOCS } from "@/constants";
@@ -32,6 +32,7 @@ import { getSelectableAwayLogos, loadAwayLogo, normalizeLogoFileName } from "@/l
 import { resolveTeamName } from "@/lib/scoreboard";
 import { isCourtVisibleOnDashboard } from "@/lib/dashboardCourts";
 import { fetchCbasMatch } from "@/lib/cbas";
+import { getSelectableSponsorAssetFiles, loadSponsorLogoUrl } from "@/lib/sponsors";
 
 export default function AdminGlobal() {
     const { isAuthed, checkPassword } = useGlobalAdminAuth();
@@ -47,6 +48,8 @@ export default function AdminGlobal() {
     const [cbasUrlInput, setCbasUrlInput] = useState("");
     const [cbasLoading, setCbasLoading] = useState(false);
     const [awayLogoPreview, setAwayLogoPreview] = useState<string | null>(null);
+    const [sponsorPreviews, setSponsorPreviews] = useState<Record<string, string>>({});
+    const [sponsorToAdd, setSponsorToAdd] = useState("");
     const [tempOverride, setTempOverride] = useState({
         teamANameOverride: "",
         teamBNameOverride: "",
@@ -80,6 +83,67 @@ export default function AdminGlobal() {
             cancelled = true;
         };
     }, [draft?.awayLogo]);
+
+    const sponsorAssetFiles = getSelectableSponsorAssetFiles();
+    const sponsorsList = draft?.sponsors ?? [];
+    const sponsorsInList = new Set(sponsorsList.map((s) => s.fileName.toLowerCase()));
+    const sponsorFilesAvailableToAdd = sponsorAssetFiles.filter(
+        (fileName) => !sponsorsInList.has(fileName.toLowerCase())
+    );
+
+    useEffect(() => {
+        let cancelled = false;
+        if (sponsorsList.length === 0) {
+            setSponsorPreviews({});
+            return;
+        }
+        void Promise.all(
+            sponsorsList.map(async (sponsor) => {
+                const url = await loadSponsorLogoUrl(sponsor.fileName);
+                return [sponsor.fileName, url] as const;
+            })
+        ).then((pairs) => {
+            if (cancelled) return;
+            const next: Record<string, string> = {};
+            for (const [fileName, url] of pairs) {
+                if (url) next[fileName] = url;
+            }
+            setSponsorPreviews(next);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [sponsorsList]);
+
+    const updateSponsors = (next: SponsorEntry[]) => {
+        setIsDirty(true);
+        setDraft((prev) => (prev ? { ...prev, sponsors: next } : prev));
+    };
+
+    const handleSponsorToggle = (fileName: string, enabled: boolean) => {
+        updateSponsors(
+            sponsorsList.map((s) => (s.fileName === fileName ? { ...s, enabled } : s))
+        );
+    };
+
+    const handleSponsorLabelChange = (fileName: string, label: string) => {
+        updateSponsors(
+            sponsorsList.map((s) => (s.fileName === fileName ? { ...s, label } : s))
+        );
+    };
+
+    const handleRemoveSponsor = (fileName: string) => {
+        updateSponsors(sponsorsList.filter((s) => s.fileName !== fileName));
+    };
+
+    const handleAddSponsor = () => {
+        if (!sponsorToAdd) return;
+        updateSponsors([
+            ...sponsorsList,
+            { fileName: sponsorToAdd, label: sponsorToAdd.replace(/\.[^.]+$/, ""), enabled: true },
+        ]);
+        setSponsorToAdd("");
+    };
 
     const handleInputChange = (key: keyof MatchInfoWithOverallScore, value: string | number) => {
         setIsDirty(true);
@@ -492,6 +556,103 @@ export default function AdminGlobal() {
                             </Button>
                         </div>
                     </CardContent>
+                    </Card>
+
+                    <Card className="admin-card">
+                        <CardHeader>
+                            <CardTitle className="admin-card-title">Partneři / sponzoři</CardTitle>
+                            <CardDescription className="admin-card-desc">
+                                Loga z adresáře assets/ (bez nahrávání). Zapnuté položky se zobrazí na hlavním
+                                scoreboardu i na stream overlay{" "}
+                                <span className="whitespace-nowrap">/stream/sponsors</span>. Uložte společně s
+                                nastavením zápasu.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="space-y-3">
+                                {sponsorsList.map((sponsor) => (
+                                    <div
+                                        key={sponsor.fileName}
+                                        className="flex flex-col gap-2 rounded-lg border border-white/10 bg-white/5 p-3 sm:flex-row sm:items-center"
+                                    >
+                                        <label className="flex min-h-[44px] cursor-pointer items-center gap-3 sm:w-36">
+                                            <input
+                                                type="checkbox"
+                                                className="h-4 w-4 rounded border-white/30"
+                                                checked={sponsor.enabled}
+                                                onChange={(e) =>
+                                                    handleSponsorToggle(sponsor.fileName, e.target.checked)
+                                                }
+                                            />
+                                            <span className="admin-label text-xs">Zapnuto</span>
+                                        </label>
+                                        {sponsorPreviews[sponsor.fileName] && (
+                                            <div className="flex h-10 w-16 shrink-0 items-center justify-center rounded-md border border-white/20 bg-white p-1">
+                                                <img
+                                                    src={sponsorPreviews[sponsor.fileName]}
+                                                    alt=""
+                                                    className="max-h-full max-w-full object-contain"
+                                                />
+                                            </div>
+                                        )}
+                                        <Input
+                                            className="admin-input flex-1"
+                                            value={sponsor.label}
+                                            onChange={(e) =>
+                                                handleSponsorLabelChange(sponsor.fileName, e.target.value)
+                                            }
+                                            aria-label={`Popisek pro ${sponsor.fileName}`}
+                                        />
+                                        <span className="admin-muted hidden text-xs sm:inline sm:w-40 sm:truncate">
+                                            {sponsor.fileName}
+                                        </span>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            className="min-h-[44px] shrink-0 gap-1 text-red-300 hover:bg-red-500/10 hover:text-red-200"
+                                            onClick={() => handleRemoveSponsor(sponsor.fileName)}
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                            Odebrat
+                                        </Button>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {sponsorFilesAvailableToAdd.length > 0 && (
+                                <div className="flex flex-col gap-2 sm:flex-row">
+                                    <select
+                                        className="admin-input flex h-10 w-full rounded-md border px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
+                                        value={sponsorToAdd}
+                                        onChange={(e) => setSponsorToAdd(e.target.value)}
+                                    >
+                                        <option value="" className="bg-slate-900 text-white">
+                                            Přidat soubor z assets/…
+                                        </option>
+                                        {sponsorFilesAvailableToAdd.map((fileName) => (
+                                            <option
+                                                key={fileName}
+                                                value={fileName}
+                                                className="bg-slate-900 text-white"
+                                            >
+                                                {fileName}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <Button
+                                        type="button"
+                                        variant="secondary"
+                                        className="min-h-[44px] shrink-0 gap-2"
+                                        disabled={!sponsorToAdd}
+                                        onClick={handleAddSponsor}
+                                    >
+                                        <Plus className="h-4 w-4" />
+                                        Přidat
+                                    </Button>
+                                </div>
+                            )}
+                        </CardContent>
                     </Card>
                 </div>
 
