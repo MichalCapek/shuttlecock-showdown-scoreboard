@@ -25,6 +25,7 @@ export const DEFAULT_SPONSORS: SponsorEntry[] = [
         label: "Středočeský kraj",
         enabled: true,
     },
+    { fileName: "ZPS_logo.png", label: "ZPŠ – Zaměstnanecká pojišťovna Škoda", enabled: true },
 ];
 
 export function parseSponsors(value: unknown): SponsorEntry[] {
