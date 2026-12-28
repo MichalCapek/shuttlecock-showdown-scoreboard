@@ -20,6 +20,11 @@ export const DEFAULT_SPONSORS: SponsorEntry[] = [
     { fileName: "CR_Project_logo_new.png", label: "CR Project", enabled: true },
     { fileName: "Czech_Badminton_logo.jpg", label: "Czech Badminton", enabled: true },
     { fileName: "Stredocesky_kraj_logo.png", label: "Středočeský kraj", enabled: true },
+    {
+        fileName: "Stredocesky_kraj_prapor_logo.png",
+        label: "Středočeský kraj",
+        enabled: true,
+    },
 ];
 
 export function parseSponsors(value: unknown): SponsorEntry[] {
