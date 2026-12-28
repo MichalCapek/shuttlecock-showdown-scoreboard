@@ -15,12 +15,19 @@ export interface PastSet {
     teamB: number;
 }
 
+export interface SponsorEntry {
+    fileName: string;
+    label: string;
+    enabled: boolean;
+}
+
 export interface MatchInfo {
     teamAName: string;
     teamBName: string;
     title: string;
     round: string;
     awayLogo?: string;
+    sponsors?: SponsorEntry[];
 }
 
 export interface CbasGame {

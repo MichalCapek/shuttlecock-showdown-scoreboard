@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_SPONSORS } from "./sponsors";
 import { parseCourtDoc, parseMatchDoc } from "./match";
 
 describe("parseMatchDoc", () => {
@@ -11,6 +12,7 @@ describe("parseMatchDoc", () => {
             overallScoreA: 0,
             overallScoreB: 0,
             awayLogo: "",
+            sponsors: DEFAULT_SPONSORS,
         });
     });
 
@@ -35,7 +37,22 @@ describe("parseMatchDoc", () => {
             overallScoreB: 1,
             awayLogo: "guest.png",
             dashboardVisibleCourts: { court1: false, court3: true },
+            sponsors: DEFAULT_SPONSORS,
         });
+    });
+
+    it("parses custom sponsors from Firestore", () => {
+        expect(
+            parseMatchDoc({
+                sponsors: [
+                    { fileName: "KLI_logo.png", label: "KLI", enabled: true },
+                    { fileName: "victor-logo.png", label: "Victor", enabled: false },
+                ],
+            }).sponsors
+        ).toEqual([
+            { fileName: "KLI_logo.png", label: "KLI", enabled: true },
+            { fileName: "victor-logo.png", label: "Victor", enabled: false },
+        ]);
     });
 });
 

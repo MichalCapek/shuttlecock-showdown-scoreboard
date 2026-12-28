@@ -1,4 +1,5 @@
 import { parseDashboardVisibleCourts } from "@/lib/dashboardCourts";
+import { parseSponsors } from "@/lib/sponsors";
 import type { CbasGame, CourtScore, MatchInfoWithOverallScore } from "@/types";
 
 function parseCbasGamesDoc(value: unknown): CbasGame[] | undefined {
@@ -32,6 +33,7 @@ function parseCbasGamesDoc(value: unknown): CbasGame[] | undefined {
 export function parseMatchDoc(data: Record<string, unknown>): MatchInfoWithOverallScore {
     const dashboardVisibleCourts = parseDashboardVisibleCourts(data.dashboardVisibleCourts);
     const cbasGames = parseCbasGamesDoc(data.cbasGames);
+    const sponsors = parseSponsors(data.sponsors);
 
     return {
         teamAName: (data.teamAName as string) ?? "Tým A",
@@ -41,6 +43,7 @@ export function parseMatchDoc(data: Record<string, unknown>): MatchInfoWithOvera
         overallScoreA: (data.overallScoreA as number) ?? 0,
         overallScoreB: (data.overallScoreB as number) ?? 0,
         awayLogo: (data.awayLogo as string) ?? "",
+        sponsors,
         ...(dashboardVisibleCourts ? { dashboardVisibleCourts } : {}),
         ...(typeof data.cbasMatchUrl === "string" ? { cbasMatchUrl: data.cbasMatchUrl } : {}),
         ...(cbasGames ? { cbasGames } : {}),

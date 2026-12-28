@@ -22,3 +22,21 @@ export function resolveDisplayBackground(
 
     return defaultBackground;
 }
+
+const DEFAULT_SPONSOR_ROTATION_MS = 3000;
+const MIN_SPONSOR_ROTATION_MS = 500;
+const MAX_SPONSOR_ROTATION_MS = 120_000;
+
+export function resolveSponsorRotationMs(
+    param: string | null,
+    defaultMs = DEFAULT_SPONSOR_ROTATION_MS
+): number {
+    if (param === null || param.trim() === "") return defaultMs;
+
+    const parsed = Number.parseInt(param, 10);
+    if (!Number.isFinite(parsed)) return defaultMs;
+    if (parsed < MIN_SPONSOR_ROTATION_MS) return MIN_SPONSOR_ROTATION_MS;
+    if (parsed > MAX_SPONSOR_ROTATION_MS) return MAX_SPONSOR_ROTATION_MS;
+
+    return parsed;
+}
