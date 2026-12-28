@@ -18,6 +18,8 @@ export const DEFAULT_SPONSORS: SponsorEntry[] = [
     { fileName: "benatky_logo.gif", label: "Město Benátky", enabled: true },
     { fileName: "victor-logo.png", label: "Victor", enabled: true },
     { fileName: "CR_Project_logo_new.png", label: "CR Project", enabled: true },
+    { fileName: "Czech_Badminton_logo.jpg", label: "Czech Badminton", enabled: true },
+    { fileName: "Stredocesky_kraj_logo.png", label: "Středočeský kraj", enabled: true },
 ];
 
 export function parseSponsors(value: unknown): SponsorEntry[] {
